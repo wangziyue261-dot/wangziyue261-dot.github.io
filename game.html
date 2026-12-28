@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>接水滴小游戏 · 喜悦净水</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#dff3fb;
+        --bg2:#eef9fd;
+        --ink:#0b3550;
+        --muted:#4a7189;
+        --card:#ffffff;
+        --line:#bfe3f2;
+        --blue:#0b84c6;
+        --deep:#075a8c;
+        --aqua:#22b8e6;
+        --orange:#ff7a1a;
+        --orange-dark:#e85f04;
+        --gold:#f5a623;
+        --shadow:0 18px 44px rgba(7,90,140,.18);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#06283f;
+          --bg2:#041c2e;
+          --ink:#e8f6fd;
+          --muted:#a8cadd;
+          --card:#0a3550;
+          --line:#17506f;
+          --blue:#35b6ec;
+          --deep:#0b4a6e;
+          --shadow:0 18px 44px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0;
+        font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        color:var(--ink);
+        background:
+          radial-gradient(720px 420px at 12% -6%, rgba(34,184,230,.28), transparent 62%),
+          radial-gradient(640px 460px at 96% 8%, rgba(255,122,26,.16), transparent 60%),
+          linear-gradient(180deg,var(--bg),var(--bg2));
+        min-height:100dvh;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      button,a{-webkit-tap-highlight-color:transparent}
+      button{font:inherit;cursor:pointer}
+      .page{
+        max-width:1060px;margin:0 auto;
+        padding:18px 16px 34px;
+        display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);
+        gap:26px;align-items:start;justify-content:center;
+      }
+      /* ---------- game column ---------- */
+      .game-col{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}
+      .hud{
+        width:min(470px,100%,calc((100dvh - 132px)*0.70));
+        min-width:min(300px,100%);
+        display:flex;align-items:stretch;gap:8px;
+      }
+      .hud .cell{
+        flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+        padding:6px 10px;text-align:center;box-shadow:0 4px 14px rgba(7,90,140,.08);
+      }
+      .hud .label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+      .hud .value{font-size:21px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+      .hud .value small{font-size:12px;font-weight:700;color:var(--muted)}
+      #hudTime.danger{color:#e23b3b;animation:pulse .5s ease-in-out infinite alternate}
+      @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+      .hearts{display:flex;gap:2px;justify-content:center;padding-top:3px}
+      .hearts svg{width:19px;height:19px}
+      .hearts .lost{opacity:.22;filter:grayscale(1)}
+      #comboCell{transition:background .2s,border-color .2s}
+      #comboCell.hot{background:#fff3e2;border-color:#ffc98a}
+      @media (prefers-color-scheme: dark){#comboCell.hot{background:#4a2f0d;border-color:#8a5a17}}
+      .timebar{
+        width:min(470px,100%,calc((100dvh - 132px)*0.70));min-width:min(300px,100%);
+        height:8px;border-radius:99px;background:var(--line);overflow:hidden;
+      }
+      .timebar i{display:block;height:100%;width:100%;border-radius:99px;
+        background:linear-gradient(90deg,var(--aqua),var(--blue));transition:width .2s linear}
+      .timebar i.danger{background:linear-gradient(90deg,#ff9a3d,#e23b3b)}
+      .stage{
+        position:relative;
+        width:min(470px,100%,calc((100dvh - 132px)*0.70));
+        min-width:min(300px,100%);
+        aspect-ratio:420/600;
+        border-radius:26px;overflow:hidden;
+        border:3px solid rgba(255,255,255,.65);
+        box-shadow:var(--shadow);
+        background:#bfeafb;
+      }
+      canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+      canvas:active{cursor:grabbing}
+      .stage-tools{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:7}
+      .icon-btn{
+        width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);
+        background:rgba(255,255,255,.88);color:#075a8c;display:grid;place-items:center;
+        box-shadow:0 4px 12px rgba(7,90,140,.22);padding:0;
+      }
+      .icon-btn svg{width:20px;height:20px}
+      .icon-btn[hidden],.icon-btn svg[hidden]{display:none}
+      /* overlays */
+      .overlay{
+        position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;text-align:center;gap:12px;
+        padding:26px 24px;background:rgba(4,44,70,.44);backdrop-filter:blur(3px);
+        color:#fff;
+      }
+      .overlay[hidden]{display:none}
+      .overlay .panel{
+        background:rgba(255,255,255,.96);color:#0b3550;border-radius:22px;
+        padding:22px 22px 20px;width:100%;max-width:340px;
+        box-shadow:0 16px 40px rgba(0,30,50,.35);
+      }
+      .overlay h2{
+        margin:0;font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;
+        font-size:34px;font-weight:400;letter-spacing:.02em;color:#075a8c;line-height:1.2;
+      }
+      .overlay p{margin:0;font-size:14.5px;line-height:1.65;color:#3d637c}
+      .overlay .big-score{font-size:52px;font-weight:900;line-height:1;color:#0b84c6;font-variant-numeric:tabular-nums}
+      .overlay .title-badge{
+        display:inline-block;background:#fff3e2;color:#c2540a;border:1.5px solid #ffc98a;
+        font-weight:900;font-size:14px;border-radius:99px;padding:4px 14px;
+      }
+      .stat-row{display:flex;gap:8px;width:100%}
+      .stat-row .stat{flex:1;background:#eaf6fc;border-radius:12px;padding:8px 4px}
+      .stat .n{font-size:19px;font-weight:900;color:#075a8c;font-variant-numeric:tabular-nums}
+      .stat .t{font-size:11.5px;color:#5b8299;font-weight:700}
+      .diff-row{display:flex;gap:8px;justify-content:center}
+      .diff-btn{
+        min-height:40px;padding:8px 16px;border-radius:99px;border:2px solid #bfe3f2;
+        background:#fff;color:#4a7189;font-weight:900;font-size:14px;
+      }
+      .diff-btn[aria-pressed="true"]{background:#0b84c6;border-color:#0b84c6;color:#fff}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        min-height:50px;padding:12px 26px;border-radius:99px;border:none;
+        font-weight:900;font-size:16.5px;text-decoration:none;
+        transition:transform .12s ease, box-shadow .12s ease;
+      }
+      .btn:active{transform:scale(.97)}
+      .btn-primary{
+        background:linear-gradient(180deg,#ff8c2e,#f96d00);color:#fff;
+        box-shadow:0 8px 20px rgba(249,109,0,.4), inset 0 1.5px 0 rgba(255,255,255,.45);
+      }
+      .btn-blue{
+        background:linear-gradient(180deg,#1ea7e8,#0b84c6);color:#fff;
+        box-shadow:0 8px 20px rgba(11,132,198,.38), inset 0 1.5px 0 rgba(255,255,255,.45);
+      }
+      .btn-ghost{background:#eaf6fc;color:#075a8c;border:2px solid #bfe3f2;box-shadow:none}
+      .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+      .btn-row .btn{flex:1;min-width:128px}
+      .overlay .fine{font-size:12.5px;color:#7ba0b5}
+      /* ---------- side column ---------- */
+      .side{display:flex;flex-direction:column;gap:16px;padding-top:6px;min-width:0}
+      .brand-line{display:flex;align-items:center;gap:9px;font-weight:900;color:var(--deep);font-size:15px}
+      @media (prefers-color-scheme: dark){.brand-line{color:var(--blue)}}
+      .brand-line .drop{
+        width:17px;height:17px;flex:none;border-radius:3px 50% 50% 50%;
+        transform:rotate(45deg);background:linear-gradient(135deg,var(--aqua),var(--blue));
+        box-shadow:inset -2px -2px 4px rgba(255,255,255,.5);
+      }
+      h1{
+        margin:0;font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;
+        font-size:clamp(36px,5.4vw,54px);line-height:1.18;color:var(--ink);
+      }
+      h1 .hl{color:var(--blue)}
+      .lede{margin:0;font-size:16px;line-height:1.75;color:var(--muted);max-width:34em}
+      .card{
+        background:var(--card);border:1.5px solid var(--line);border-radius:20px;
+        padding:18px 20px;box-shadow:0 8px 24px rgba(7,90,140,.08);
+      }
+      .card h3{margin:0 0 12px;font-size:16px;font-weight:900}
+      .legend{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+      .legend .item{display:flex;gap:11px;align-items:center;min-width:0}
+      .legend .glyph{width:38px;height:38px;flex:none;display:grid;place-items:center}
+      .legend b{font-size:14.5px;display:block}
+      .legend span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block}
+      .g-drop{width:22px;height:22px;border-radius:3px 50% 50% 50%;transform:rotate(45deg)}
+      .g-clean{background:linear-gradient(135deg,#7fdcff,#0b84c6);box-shadow:inset -3px -3px 6px rgba(255,255,255,.55)}
+      .g-gold{background:linear-gradient(135deg,#ffe08a,#f5a623);box-shadow:inset -3px -3px 6px rgba(255,255,255,.6)}
+      .g-dirty{background:linear-gradient(135deg,#a8a06a,#6b6435);box-shadow:inset -3px -3px 6px rgba(255,255,255,.3)}
+      .g-filter{
+        width:24px;height:32px;border-radius:7px;background:#fff;border:2px solid #9fd3ec;
+        position:relative;overflow:hidden;
+      }
+      .g-filter::before,.g-filter::after{content:"";position:absolute;left:0;right:0;height:7px;background:#22b8e6}
+      .g-filter::before{top:6px}.g-filter::after{bottom:6px}
+      .how{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14.5px;line-height:1.6}
+      .how li{display:flex;gap:10px}
+      .how .num{
+        flex:none;width:23px;height:23px;border-radius:50%;margin-top:1px;
+        background:var(--blue);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;
+      }
+      .cta-card{
+        border:none;color:#fff;overflow:hidden;position:relative;
+        background:linear-gradient(135deg,#0b84c6,#075a8c 62%,#064a73);
+        box-shadow:0 14px 34px rgba(7,90,140,.32);
+      }
+      .cta-card::after{
+        content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;
+        background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.35),rgba(255,255,255,0) 68%);
+      }
+      .cta-card .slogan{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:25px;line-height:1.35;margin:0 0 6px;position:relative;z-index:1}
+      .cta-card p{margin:0 0 14px;font-size:14px;line-height:1.7;color:#d6effc;position:relative;z-index:1}
+      .cta-card p b{color:#ffd9ad}
+      .cta-row{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+      .cta-row .btn{flex:1;min-width:150px}
+      .btn-white{background:#fff;color:#075a8c;box-shadow:0 8px 20px rgba(0,30,50,.25)}
+      .foot{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.7}
+      .foot a{color:var(--blue);font-weight:700;text-decoration:none;padding:6px 2px;display:inline-block}
+      @media (max-width:860px){
+        .page{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:12px}
+        .side{order:2}
+        .game-col{order:1}
+        h1{font-size:34px}
+        .legend{grid-template-columns:1fr 1fr}
+      }
+      @media (max-width:420px){
+        .legend{grid-template-columns:1fr}
+        .hud .value{font-size:18px}
+      }
+      @media (prefers-reduced-motion: reduce){
+        #hudTime.danger{animation:none}
+        .btn{transition:none}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <!-- ===== game ===== -->
+      <section class="game-col" aria-label="接水滴游戏">
+        <div class="hud" aria-hidden="true">
+          <div class="cell"><div class="label">得分</div><div class="value" id="hudScore">0</div></div>
+          <div class="cell" id="comboCell"><div class="label">连击</div><div class="value" id="hudCombo">×1</div></div>
+          <div class="cell"><div class="label">时间</div><div class="value" id="hudTime">60<small> 秒</small></div></div>
+          <div class="cell"><div class="label">生命</div><div class="hearts" id="hudHearts"></div></div>
+        </div>
+        <div class="timebar" aria-hidden="true"><i id="timeFill"></i></div>
+
+        <div class="stage" id="stage">
+          <canvas id="game" width="420" height="600" aria-label="游戏画面：左右滑动杯子接住净水滴，躲开泥水滴"></canvas>
+          <div class="stage-tools">
+            <button class="icon-btn" id="pauseBtn" type="button" aria-label="暂停游戏" hidden>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+            </button>
+            <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭音效" aria-pressed="true">
+              <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>
+              <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>
+            </button>
+          </div>
+
+          <!-- start -->
+          <div class="overlay" id="startOverlay">
+            <div class="panel" style="display:flex;flex-direction:column;gap:13px;align-items:center">
+              <h2>接水滴大挑战</h2>
+              <p>左右滑动杯子，接住<b style="color:#0b84c6">蓝色净水滴</b>得分，<br/>躲开<b style="color:#6b6435">泥水滴</b>，60 秒看你能接多少！</p>
+              <div class="diff-row" role="group" aria-label="选择难度">
+                <button class="diff-btn" type="button" data-diff="easy" aria-pressed="false">休闲</button>
+                <button class="diff-btn" type="button" data-diff="normal" aria-pressed="true">标准</button>
+                <button class="diff-btn" type="button" data-diff="hard" aria-pressed="false">挑战</button>
+              </div>
+              <button class="btn btn-primary" id="startBtn" type="button" style="width:100%">开始接水</button>
+              <p class="fine">手指滑动 · 鼠标移动 · 方向键都能玩</p>
+            </div>
+          </div>
+
+          <!-- pause -->
+          <div class="overlay" id="pauseOverlay" hidden>
+            <div class="panel" style="display:flex;flex-direction:column;gap:14px;align-items:center">
+              <h2>休息一下</h2>
+              <p>喝口净水，喘口气再继续。</p>
+              <div class="btn-row">
+                <button class="btn btn-blue" id="resumeBtn" type="button">继续游戏</button>
+                <button class="btn btn-ghost" id="restartBtn1" type="button">重新开始</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- game over -->
+          <div class="overlay" id="overOverlay" hidden>
+            <div class="panel" style="display:flex;flex-direction:column;gap:12px;align-items:center">
+              <h2 id="overTitle">时间到！</h2>
+              <div class="big-score" id="finalScore">0</div>
+              <span class="title-badge" id="finalTitle">净水小达人</span>
+              <div class="stat-row">
+                <div class="stat"><div class="n" id="statCaught">0</div><div class="t">接住水滴</div></div>
+                <div class="stat"><div class="n" id="statCombo">0</div><div class="t">最高连击</div></div>
+                <div class="stat"><div class="n" id="statBest">0</div><div class="t">本页最高</div></div>
+              </div>
+              <p id="overTip">游戏里接的是净水，家里喝的呢？成都同城免费上门测水，看看你家水质怎么样。</p>
+              <div class="btn-row">
+                <a class="btn btn-primary" href="tel:18302868492">免费测水 · 打电话</a>
+                <button class="btn btn-blue" id="againBtn" type="button">再来一局</button>
+              </div>
+              <p class="fine">喜悦净水 · 成都温江 · 18302868492</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== side ===== -->
+      <section class="side">
+        <div>
+          <div class="brand-line"><span class="drop" aria-hidden="true"></span>喜悦净水 · 成都温江</div>
+          <h1 style="margin-top:10px">接住每一滴<span class="hl">净水</span>，<br/>躲开泥水和水垢</h1>
+          <p class="lede" style="margin-top:10px">60 秒小游戏：杯子接得越准，连击倍数越高。金色水滴是大分，滤芯道具能补命——就像家里装了净水器，好水天天有。</p>
+        </div>
+
+        <div class="card">
+          <h3>掉下来的是什么？</h3>
+          <div class="legend">
+            <div class="item"><div class="glyph"><span class="g-drop g-clean"></span></div><div><b>净水滴 +10</b><span>放心接，连击攒倍数</span></div></div>
+            <div class="item"><div class="glyph"><span class="g-drop g-gold"></span></div><div><b>金水滴 +30</b><span>稀有大分，别错过</span></div></div>
+            <div class="item"><div class="glyph"><span class="g-drop g-dirty"></span></div><div><b>泥水滴 躲开</b><span>接到扣一条命，连击清零</span></div></div>
+            <div class="item"><div class="glyph"><span class="g-filter"></span></div><div><b>滤芯道具</b><span>补一条命，满命变护盾</span></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>怎么玩</h3>
+          <ol class="how">
+            <li><span class="num">1</span><span>手指在画面上左右滑（或移动鼠标、用 ← → 键），杯子跟着走。</span></li>
+            <li><span class="num">2</span><span>连续接住净水滴攒连击：8 连击得分 ×2，16 连击 ×3，24 连击 ×4。</span></li>
+            <li><span class="num">3</span><span>漏接净水滴连击清零；接到泥水滴扣命。3 条命用完或 60 秒到，游戏结束。</span></li>
+          </ol>
+        </div>
+
+        <div class="card cta-card">
+          <p class="slogan">净水找喜悦，省心又喜悦</p>
+          <p>机器<b>免费送、免费安装</b>，每年 <b>618 元</b>服务费，滤芯耗材、维护维修都免费，一天才一块七。家里已有净水器的，支持以旧换新。</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="tel:18302868492">一键拨号 18302868492</a>
+            <a class="btn btn-white" href="https://www.xiyuejingshui.cn/" target="_blank" rel="noopener">去官网看看</a>
+          </div>
+        </div>
+
+        <p class="foot">成都同城服务：锦江 · 青羊 · 金牛 · 武侯 · 成华 · 高新 · 新都 · 温江 · 双流 · 郫都 · 龙泉驿 · 天府新区<br/>
+        <a href="https://www.xiyuejingshui.cn/" target="_blank" rel="noopener">www.xiyuejingshui.cn</a></p>
+      </section>
+    </main>
+
+    <script>
+    (function(){
+      "use strict";
+      var W = 420, H = 600;
+      var canvas = document.getElementById("game");
+      var ctx = canvas.getContext("2d");
+      var stage = document.getElementById("stage");
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      /* hi-dpi sizing */
+      function fitCanvas(){
+        var r = stage.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(r.width * dpr);
+        canvas.height = Math.round(r.height * dpr);
+      }
+      fitCanvas();
+      window.addEventListener("resize", fitCanvas);
+
+      /* ---------- difficulty ---------- */
+      var DIFFS = {
+        easy:   { spawn: 820, speed: 165, dirty: 0.16, label: "休闲" },
+        normal: { spawn: 680, speed: 205, dirty: 0.22, label: "标准" },
+        hard:   { spawn: 540, speed: 255, dirty: 0.27, label: "挑战" }
+      };
+      var diffKey = "normal";
+      var diffBtns = document.querySelectorAll(".diff-btn");
+      diffBtns.forEach(function(b){
+        b.addEventListener("click", function(){
+          diffKey = b.getAttribute("data-diff");
+          diffBtns.forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          blip(660, 0.06, "sine", 0.05);
+        });
+      });
+
+      /* ---------- state ---------- */
+      var state = "ready"; /* ready | playing | paused | over */
+      var player = { x: W/2, targetX: W/2, w: 96, rimY: H - 118, tilt: 0 };
+      var drops = [], particles = [], floaters = [], bubbles = [];
+      var score = 0, combo = 0, maxCombo = 0, caught = 0, lives = 3, shield = false;
+      var timeLeft = 60, elapsed = 0, spawnTimer = 0, shake = 0, flash = 0, lastTickSec = 60;
+      var best = 0, waterLevel = 0;
+      var keys = {};
+      var clouds = [
+        { x: 70,  y: 44, s: 1.0,  v: 7 },
+        { x: 215, y: 30, s: 0.75, v: 10 },
+        { x: 345, y: 52, s: 1.15, v: 6 }
+      ];
+      for (var i = 0; i < 26; i++){
+        bubbles.push({ x: Math.random()*W, y: Math.random()*H, r: 2 + Math.random()*5, v: 12 + Math.random()*22 });
+      }
+
+      /* ---------- HUD ---------- */
+      var hudScore = document.getElementById("hudScore");
+      var hudCombo = document.getElementById("hudCombo");
+      var hudTime = document.getElementById("hudTime");
+      var hudHearts = document.getElementById("hudHearts");
+      var comboCell = document.getElementById("comboCell");
+      var timeFill = document.getElementById("timeFill");
+      var heartSVG = '<svg viewBox="0 0 24 24" fill="#ff5a6e" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+      function multiplier(){ return combo >= 24 ? 4 : combo >= 16 ? 3 : combo >= 8 ? 2 : 1; }
+      function renderHUD(){
+        hudScore.textContent = score;
+        hudCombo.textContent = "×" + multiplier() + (combo > 1 ? " · " + combo + "连" : "");
+        comboCell.classList.toggle("hot", multiplier() > 1);
+        var t = Math.max(0, Math.ceil(timeLeft));
+        hudTime.innerHTML = t + "<small> 秒</small>";
+        hudTime.classList.toggle("danger", state === "playing" && timeLeft <= 5.5);
+        timeFill.style.width = (Math.max(0, timeLeft) / 60 * 100) + "%";
+        timeFill.classList.toggle("danger", timeLeft <= 5.5);
+        var html = "";
+        for (var i = 0; i < 3; i++){
+          html += '<span class="' + (i < lives ? "" : "lost") + '">' + heartSVG + "</span>";
+        }
+        if (shield) html += '<span title="护盾" style="color:#0b84c6;font-weight:900;font-size:15px;line-height:19px">盾</span>';
+        hudHearts.innerHTML = html;
+      }
+
+      /* ---------- sound (synthesized, no files) ---------- */
+      var audioCtx = null, soundOn = true;
+      function ensureAudio(){
+        if (!audioCtx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+      function blip(freq, dur, type, vol, when){
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        var t0 = audioCtx.currentTime + (when || 0);
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(vol || 0.08, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+      }
+      function sndCatch(){ blip(520 + Math.min(combo, 24) * 22, 0.12, "sine", 0.09); }
+      function sndGold(){ [880, 1174, 1568].forEach(function(f, i){ blip(f, 0.16, "triangle", 0.1, i * 0.07); }); }
+      function sndDirty(){ blip(160, 0.28, "sawtooth", 0.07); blip(110, 0.32, "square", 0.045, 0.03); }
+      function sndFilter(){ [523, 784].forEach(function(f, i){ blip(f, 0.18, "triangle", 0.1, i * 0.09); }); }
+      function sndOver(win){
+        var notes = win ? [523, 659, 784, 1046] : [392, 330, 262];
+        notes.forEach(function(f, i){ blip(f, 0.24, "triangle", 0.1, i * 0.13); });
+      }
+      var soundBtn = document.getElementById("soundBtn");
+      soundBtn.addEventListener("click", function(){
+        soundOn = !soundOn;
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        soundBtn.setAttribute("aria-label", soundOn ? "关闭音效" : "打开音效");
+        document.getElementById("soundOnIcon").hidden = !soundOn;
+        document.getElementById("soundOffIcon").hidden = soundOn;
+        if (soundOn) blip(760, 0.08, "sine", 0.07);
+      });
+
+      /* ---------- overlays / flow ---------- */
+      var startOverlay = document.getElementById("startOverlay");
+      var pauseOverlay = document.getElementById("pauseOverlay");
+      var overOverlay = document.getElementById("overOverlay");
+      var pauseBtn = document.getElementById("pauseBtn");
+
+      function reset(){
+        drops = []; particles = []; floaters = [];
+        score = 0; combo = 0; maxCombo = 0; caught = 0; lives = 3; shield = false;
+        timeLeft = 60; elapsed = 0; spawnTimer = 350; shake = 0; flash = 0;
+        lastTickSec = 60; waterLevel = 0;
+        player.x = W/2; player.targetX = W/2; player.tilt = 0;
+        renderHUD();
+      }
+      function startGame(){
+        ensureAudio();
+        reset();
+        state = "playing";
+        startOverlay.hidden = true; pauseOverlay.hidden = true; overOverlay.hidden = true;
+        pauseBtn.hidden = false;
+        blip(587, 0.12, "triangle", 0.09); blip(880, 0.16, "triangle", 0.09, 0.1);
+      }
+      function pauseGame(){
+        if (state !== "playing") return;
+        state = "paused";
+        pauseOverlay.hidden = false;
+        pauseBtn.hidden = true;
+      }
+      function resumeGame(){
+        if (state !== "paused") return;
+        ensureAudio();
+        state = "playing";
+        pauseOverlay.hidden = true;
+        pauseBtn.hidden = false;
+      }
+      function titleFor(s){
+        if (s >= 900) return "净水之王";
+        if (s >= 650) return "接水大神";
+        if (s >= 450) return "净水小达人";
+        if (s >= 280) return "净水小能手";
+        if (s >= 140) return "净水新手村村民";
+        return "刚装上净水器";
+      }
+      function endGame(reason){
+        state = "over";
+        pauseBtn.hidden = true;
+        if (score > best) best = score;
+        document.getElementById("overTitle").textContent = reason === "lives" ? "杯子装满泥水啦" : "时间到！";
+        document.getElementById("finalScore").textContent = score;
+        document.getElementById("finalTitle").textContent = titleFor(score) + " · " + DIFFS[diffKey].label + "难度";
+        document.getElementById("statCaught").textContent = caught;
+        document.getElementById("statCombo").textContent = maxCombo;
+        document.getElementById("statBest").textContent = best;
+        document.getElementById("overTip").textContent = score >= 450
+          ? "手速这么稳，家里水质也该稳一稳。成都同城免费上门测水，看看你家水质怎么样。"
+          : "游戏里接的是净水，家里喝的呢？成都同城免费上门测水，看看你家水质怎么样。";
+        overOverlay.hidden = false;
+        sndOver(reason !== "lives");
+        renderHUD();
+      }
+      document.getElementById("startBtn").addEventListener("click", startGame);
+      document.getElementById("againBtn").addEventListener("click", startGame);
+      document.getElementById("restartBtn1").addEventListener("click", startGame);
+      document.getElementById("resumeBtn").addEventListener("click", resumeGame);
+      pauseBtn.addEventListener("click", pauseGame);
+      document.addEventListener("visibilitychange", function(){
+        if (document.hidden) pauseGame();
+      });
+
+      /* ---------- input ---------- */
+      function pointerToX(e){
+        var r = canvas.getBoundingClientRect();
+        return (e.clientX - r.left) / r.width * W;
+      }
+      var pointerActive = false;
+      canvas.addEventListener("pointerdown", function(e){
+        pointerActive = true;
+        player.targetX = pointerToX(e);
+        if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch(_){} }
+      });
+      canvas.addEventListener("pointermove", function(e){
+        if (e.pointerType === "mouse" || pointerActive) player.targetX = pointerToX(e);
+      });
+      ["pointerup","pointercancel"].forEach(function(ev){
+        canvas.addEventListener(ev, function(){ pointerActive = false; });
+      });
+      window.addEventListener("keydown", function(e){
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "a" || e.key === "d" || e.key === "A" || e.key === "D"){
+          keys[e.key.toLowerCase()] = true;
+          if (state === "playing") e.preventDefault();
+        }
+        if (e.key === " " || e.key === "Enter"){
+          if (state === "ready" || state === "over"){ e.preventDefault(); startGame(); }
+          else if (state === "paused"){ e.preventDefault(); resumeGame(); }
+        }
+        if (e.key === "p" || e.key === "P" || e.key === "Escape"){
+          if (state === "playing") pauseGame();
+          else if (state === "paused") resumeGame();
+        }
+      });
+      window.addEventListener("keyup", function(e){ keys[e.key.toLowerCase()] = false; });
+
+      /* ---------- spawning ---------- */
+      function spawnDrop(){
+        var d = DIFFS[diffKey];
+        var ramp = Math.min(1, elapsed / 55); /* gets harder over the minute */
+        var roll = Math.random();
+        var type;
+        if (roll < 0.05) type = "gold";
+        else if (roll < 0.10) type = "filter";
+        else if (roll < 0.10 + d.dirty + ramp * 0.05) type = "dirty";
+        else type = "clean";
+        var speed = (d.speed + ramp * 150) * (0.85 + Math.random() * 0.4);
+        if (type === "gold") speed *= 1.12;
+        if (type === "filter") speed *= 0.8;
+        drops.push({
+          x: 34 + Math.random() * (W - 68),
+          y: -30,
+          vy: speed,
+          r: type === "filter" ? 17 : (type === "gold" ? 15 : 16),
+          type: type,
+          phase: Math.random() * Math.PI * 2,
+          sway: type === "gold" ? 26 : 8
+        });
+      }
+
+      /* ---------- effects ---------- */
+      function splash(x, y, color, n, power){
+        for (var i = 0; i < n; i++){
+          var a = -Math.PI/2 + (Math.random() - 0.5) * 1.9;
+          var sp = (60 + Math.random() * 130) * (power || 1);
+          particles.push({
+            x: x, y: y,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            r: 2 + Math.random() * 3.6, life: 0.55 + Math.random() * 0.3, age: 0, color: color
+          });
+        }
+      }
+      function floater(x, y, text, color, size){
+        floaters.push({ x: x, y: y, text: text, color: color, size: size || 19, age: 0, life: 0.95 });
+      }
+
+      /* ---------- catch logic ---------- */
+      function onCatch(drop){
+        if (drop.type === "dirty"){
+          combo = 0;
+          if (shield){
+            shield = false;
+            floater(player.x, player.rimY - 34, "护盾挡住了！", "#0b84c6", 18);
+            splash(drop.x, player.rimY, "#7fdcff", 14, 1);
+            sndFilter();
+          } else {
+            lives--;
+            flash = 0.35;
+            if (!reduced) shake = 9;
+            floater(player.x, player.rimY - 34, "泥水！-1命", "#c23b2e", 20);
+            splash(drop.x, player.rimY, "#8a7f45", 18, 1.15);
+            sndDirty();
+          }
+          renderHUD();
+          if (lives <= 0) endGame("lives");
+          return;
+        }
+        if (drop.type === "filter"){
+          if (lives < 3){ lives++; floater(player.x, player.rimY - 34, "滤芯 +1命", "#0b84c6", 19); }
+          else if (!shield){ shield = true; floater(player.x, player.rimY - 34, "获得护盾！", "#0b84c6", 19); }
+          else { score += 20; floater(player.x, player.rimY - 34, "+20", "#0b84c6", 19); }
+          splash(drop.x, player.rimY, "#bfeafb", 14, 0.9);
+          sndFilter();
+          renderHUD();
+          return;
+        }
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        caught++;
+        waterLevel = Math.min(1, waterLevel + (drop.type === "gold" ? 0.05 : 0.028));
+        var base = drop.type === "gold" ? 30 : 10;
+        var pts = base * multiplier();
+        score += pts;
+        floater(drop.x, player.rimY - 30, "+" + pts, drop.type === "gold" ? "#e8890c" : "#075a8c", drop.type === "gold" ? 24 : 19);
+        if (combo === 8 || combo === 16 || combo === 24){
+          floater(player.x, player.rimY - 66, "连击 ×" + multiplier() + "！", "#f96d00", 23);
+        }
+        splash(drop.x, player.rimY + 4, drop.type === "gold" ? "#ffd166" : "#4fc3f2", drop.type === "gold" ? 18 : 11, 0.95);
+        if (drop.type === "gold") sndGold(); else sndCatch();
+        renderHUD();
+      }
+      function onMiss(drop){
+        if (drop.type === "clean" || drop.type === "gold"){
+          if (combo >= 4) floater(drop.x, H - 64, "连击断了", "#7ba0b5", 15);
+          combo = 0;
+          renderHUD();
+        }
+        splash(drop.x, H - 26, drop.type === "dirty" ? "#8a7f45" : "#9fd8f2", 7, 0.55);
+      }
+
+      /* ---------- update ---------- */
+      function update(dt){
+        /* ambient */
+        clouds.forEach(function(c){
+          c.x += c.v * dt;
+          if (c.x > W + 90) c.x = -90;
+        });
+        bubbles.forEach(function(b){
+          b.y -= b.v * dt;
+          if (b.y < -8){ b.y = H + 8; b.x = Math.random() * W; }
+        });
+        particles = particles.filter(function(p){
+          p.age += dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          return p.age < p.life;
+        });
+        floaters = floaters.filter(function(f){ f.age += dt; f.y -= 44 * dt; return f.age < f.life; });
+        if (shake > 0) shake = Math.max(0, shake - dt * 42);
+        if (flash > 0) flash = Math.max(0, flash - dt);
+
+        if (state !== "playing") return;
+
+        elapsed += dt;
+        timeLeft -= dt;
+        var sec = Math.ceil(timeLeft);
+        if (sec !== lastTickSec){
+          lastTickSec = sec;
+          if (sec <= 5 && sec > 0) blip(980, 0.09, "square", 0.045);
+          renderHUD();
+        }
+        if (timeLeft <= 0){ timeLeft = 0; renderHUD(); endGame("time"); return; }
+
+        /* keyboard steering */
+        var kv = 460 * dt;
+        if (keys["arrowleft"] || keys["a"]) player.targetX -= kv;
+        if (keys["arrowright"] || keys["d"]) player.targetX += kv;
+        player.targetX = Math.max(player.w/2 - 6, Math.min(W - player.w/2 + 6, player.targetX));
+        var prevX = player.x;
+        player.x += (player.targetX - player.x) * Math.min(1, dt * 16);
+        var vx = dt > 0 ? (player.x - prevX) / dt : 0;
+        player.tilt += ((Math.max(-0.16, Math.min(0.16, vx * 0.00045))) - player.tilt) * Math.min(1, dt * 10);
+
+        /* spawning */
+        spawnTimer -= dt * 1000;
+        if (spawnTimer <= 0){
+          spawnDrop();
+          var ramp = Math.min(1, elapsed / 55);
+          spawnTimer = DIFFS[diffKey].spawn * (1 - ramp * 0.42) * (0.8 + Math.random() * 0.45);
+        }
+
+        /* drops */
+        var rimHalf = player.w / 2 - 4;
+        drops = drops.filter(function(drop){
+          drop.phase += dt * 3;
+          drop.y += drop.vy * dt;
+          drop.x += Math.sin(drop.phase) * drop.sway * dt;
+          drop.x = Math.max(20, Math.min(W - 20, drop.x));
+          if (drop.y + drop.r >= player.rimY && drop.y - drop.r <= player.rimY + 26 &&
+              Math.abs(drop.x - player.x) <= rimHalf){
+            onCatch(drop);
+            return false;
+          }
+          if (drop.y - drop.r > H - 18){
+            onMiss(drop);
+            return false;
+          }
+          return state === "playing";
+        });
+      }
+
+      /* ---------- drawing ---------- */
+      function dropletPath(x, y, r){
+        ctx.beginPath();
+        ctx.moveTo(x, y - r * 1.45);
+        ctx.bezierCurveTo(x + r * 0.95, y - r * 0.35, x + r, y + r * 0.25, x + r * 0.82, y + r * 0.72);
+        ctx.bezierCurveTo(x + r * 0.55, y + r * 1.25, x - r * 0.55, y + r * 1.25, x - r * 0.82, y + r * 0.72);
+        ctx.bezierCurveTo(x - r, y + r * 0.25, x - r * 0.95, y - r * 0.35, x, y - r * 1.45);
+        ctx.closePath();
+      }
+      function drawDrop(drop, now){
+        var x = drop.x, y = drop.y, r = drop.r;
+        if (drop.type === "filter"){
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(Math.sin(drop.phase * 0.7) * 0.14);
+          ctx.shadowColor = "rgba(11,132,198,.4)"; ctx.shadowBlur = 12;
+          ctx.fillStyle = "#ffffff";
+          roundRect(-15, -21, 30, 42, 8); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = "#9fd3ec"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#22b8e6";
+          ctx.fillRect(-15, -13, 30, 7);
+          ctx.fillRect(-15, 7, 30, 7);
+          ctx.fillStyle = "#075a8c";
+          ctx.font = "900 11px 'Noto Sans SC', sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("滤芯", 0, 0.5);
+          ctx.restore();
+          return;
+        }
+        var grad = ctx.createRadialGradient(x - r*0.35, y - r*0.2, r*0.2, x, y + r*0.3, r*1.5);
+        if (drop.type === "clean"){ grad.addColorStop(0, "#bdefff"); grad.addColorStop(0.55, "#35b6ec"); grad.addColorStop(1, "#0b84c6"); }
+        else if (drop.type === "gold"){ grad.addColorStop(0, "#fff3c4"); grad.addColorStop(0.55, "#ffc93d"); grad.addColorStop(1, "#f08c00"); }
+        else { grad.addColorStop(0, "#c9c184"); grad.addColorStop(0.55, "#8a7f45"); grad.addColorStop(1, "#5d5527"); }
+        ctx.save();
+        if (drop.type === "gold"){ ctx.shadowColor = "rgba(245,166,35,.75)"; ctx.shadowBlur = 16; }
+        dropletPath(x, y, r);
+        ctx.fillStyle = grad; ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = drop.type === "dirty" ? "rgba(70,62,25,.55)" : "rgba(255,255,255,.75)";
+        ctx.lineWidth = 1.6; ctx.stroke();
+        /* highlight */
+        ctx.beginPath();
+        ctx.ellipse(x - r*0.34, y + r*0.28, r*0.2, r*0.34, 0.5, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fill();
+        if (drop.type === "dirty"){
+          ctx.fillStyle = "rgba(60,52,18,.65)";
+          [[0.3,0.55,0.16],[-0.05,0.85,0.12],[0.45,0.05,0.1]].forEach(function(s){
+            ctx.beginPath(); ctx.arc(x + r*s[0], y + r*s[1], r*s[2], 0, Math.PI*2); ctx.fill();
+          });
+          /* grumpy eyes */
+          ctx.strokeStyle = "#3d3714"; ctx.lineWidth = 2; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x - r*0.42, y - r*0.05); ctx.lineTo(x - r*0.14, y + r*0.12);
+          ctx.moveTo(x + r*0.42, y - r*0.05); ctx.lineTo(x + r*0.14, y + r*0.12);
+          ctx.stroke();
+        }
+        if (drop.type === "gold"){
+          var tw = 0.6 + 0.4 * Math.sin(now / 160 + drop.phase);
+          ctx.fillStyle = "rgba(255,255,255," + (0.85 * tw) + ")";
+          sparkle(x + r*0.75, y - r*0.7, 6 * tw + 3);
+          sparkle(x - r*0.8, y + r*0.35, 4 * tw + 2);
+        }
+        ctx.restore();
+      }
+      function sparkle(x, y, s){
+        ctx.beginPath();
+        ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y);
+        ctx.quadraticCurveTo(x, y, x, y + s); ctx.quadraticCurveTo(x, y, x - s, y);
+        ctx.quadraticCurveTo(x, y, x, y - s);
+        ctx.fill();
+      }
+      function roundRect(x, y, w, h, r){
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function drawCloud(c, dark){
+        ctx.save();
+        ctx.translate(c.x, c.y); ctx.scale(c.s, c.s);
+        ctx.fillStyle = dark ? "rgba(190,225,245,.16)" : "rgba(255,255,255,.92)";
+        [[0,0,30],[-28,6,21],[28,6,23],[0,10,26]].forEach(function(p){
+          ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI*2); ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawCup(now){
+        var x = player.x, rimY = player.rimY, w = player.w, h = 92;
+        var bottomW = w * 0.72;
+        ctx.save();
+        ctx.translate(x, rimY + h/2);
+        ctx.rotate(player.tilt);
+        ctx.translate(-x, -(rimY + h/2));
+        /* shadow */
+        ctx.beginPath();
+        ctx.ellipse(x, rimY + h + 12, w * 0.46, 9, 0, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(4,60,95,.22)"; ctx.fill();
+        /* shield ring */
+        if (shield){
+          ctx.beginPath();
+          ctx.ellipse(x, rimY + h/2, w * 0.68, h * 0.66, 0, 0, Math.PI*2);
+          ctx.strokeStyle = "rgba(53,182,236," + (0.55 + 0.3 * Math.sin(now/220)) + ")";
+          ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.stroke(); ctx.setLineDash([]);
+        }
+        /* glass body */
+        var bodyPath = function(){
+          ctx.beginPath();
+          ctx.moveTo(x - w/2, rimY);
+          ctx.lineTo(x - bottomW/2, rimY + h - 10);
+          ctx.quadraticCurveTo(x - bottomW/2, rimY + h, x - bottomW/2 + 12, rimY + h);
+          ctx.lineTo(x + bottomW/2 - 12, rimY + h);
+          ctx.quadraticCurveTo(x + bottomW/2, rimY + h, x + bottomW/2, rimY + h - 10);
+          ctx.lineTo(x + w/2, rimY);
+          ctx.closePath();
+        };
+        bodyPath();
+        ctx.fillStyle = "rgba(255,255,255,.34)"; ctx.fill();
+        /* water inside */
+        if (waterLevel > 0.01){
+          ctx.save();
+          bodyPath(); ctx.clip();
+          var surfY = rimY + h - 6 - waterLevel * (h - 22);
+          ctx.beginPath();
+          ctx.moveTo(x - w/2, H);
+          for (var px = -w/2; px <= w/2; px += 6){
+            ctx.lineTo(x + px, surfY + Math.sin(now/260 + px/13) * 2.4);
+          }
+          ctx.lineTo(x + w/2, H);
+          ctx.closePath();
+          var wg = ctx.createLinearGradient(0, surfY, 0, rimY + h);
+          wg.addColorStop(0, "rgba(79,195,242,.9)");
+          wg.addColorStop(1, "rgba(11,132,198,.95)");
+          ctx.fillStyle = wg; ctx.fill();
+          ctx.restore();
+        }
+        bodyPath();
+        ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3.4; ctx.stroke();
+        ctx.strokeStyle = "rgba(7,90,140,.35)"; ctx.lineWidth = 1.4; ctx.stroke();
+        /* rim */
+        ctx.beginPath();
+        ctx.ellipse(x, rimY, w/2, 9, 0, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(220,245,255,.75)"; ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
+        /* brand droplet on cup */
+        dropletPath(x, rimY + h * 0.52, 15);
+        ctx.fillStyle = "rgba(11,132,198,.92)"; ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 12.5px 'Noto Sans SC', sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("喜悦", x, rimY + h * 0.52 + 4);
+        /* glass shine */
+        ctx.beginPath();
+        ctx.moveTo(x - w/2 + 11, rimY + 12);
+        ctx.lineTo(x - bottomW/2 + 12, rimY + h - 16);
+        ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.stroke();
+        ctx.restore();
+      }
+      function draw(now){
+        var scaleX = canvas.width / W, scaleY = canvas.height / H;
+        ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        var dark = darkQuery.matches;
+        if (shake > 0){
+          ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        }
+        /* sky */
+        var sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (dark){ sky.addColorStop(0, "#0a3a5c"); sky.addColorStop(0.6, "#0d4a73"); sky.addColorStop(1, "#0a5d8a"); }
+        else { sky.addColorStop(0, "#8fdcff"); sky.addColorStop(0.55, "#c4efff"); sky.addColorStop(1, "#e3f7ff"); }
+        ctx.fillStyle = sky; ctx.fillRect(-16, -16, W + 32, H + 32);
+        /* sun / moon glow */
+        var sun = ctx.createRadialGradient(W - 62, 64, 6, W - 62, 64, 86);
+        sun.addColorStop(0, dark ? "rgba(230,245,255,.9)" : "rgba(255,236,170,.95)");
+        sun.addColorStop(0.35, dark ? "rgba(190,225,250,.35)" : "rgba(255,220,120,.45)");
+        sun.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = sun;
+        ctx.beginPath(); ctx.arc(W - 62, 64, 86, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(W - 62, 64, dark ? 21 : 26, 0, Math.PI*2);
+        ctx.fillStyle = dark ? "#eaf6fd" : "#ffd93d"; ctx.fill();
+        clouds.forEach(function(c){ drawCloud(c, dark); });
+        /* rising bubbles */
+        ctx.fillStyle = dark ? "rgba(190,230,250,.25)" : "rgba(255,255,255,.5)";
+        bubbles.forEach(function(b){
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+        });
+        /* ground wave */
+        ctx.beginPath();
+        ctx.moveTo(-16, H + 16);
+        for (var gx = -16; gx <= W + 16; gx += 8){
+          ctx.lineTo(gx, H - 24 + Math.sin(now/480 + gx/46) * 5);
+        }
+        ctx.lineTo(W + 16, H + 16);
+        ctx.closePath();
+        var gg = ctx.createLinearGradient(0, H - 34, 0, H);
+        gg.addColorStop(0, "rgba(53,182,236,.85)");
+        gg.addColorStop(1, "rgba(7,90,140,.95)");
+        ctx.fillStyle = gg; ctx.fill();
+        ctx.beginPath();
+        for (var gx2 = -16; gx2 <= W + 16; gx2 += 8){
+          var gy = H - 24 + Math.sin(now/480 + gx2/46) * 5;
+          if (gx2 === -16) ctx.moveTo(gx2, gy); else ctx.lineTo(gx2, gy);
+        }
+        ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2.4; ctx.stroke();
+
+        drops.forEach(function(d){ drawDrop(d, now); });
+        drawCup(now);
+
+        /* particles */
+        particles.forEach(function(p){
+          ctx.globalAlpha = Math.max(0, 1 - p.age / p.life);
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+          ctx.fillStyle = p.color; ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        /* floaters */
+        floaters.forEach(function(f){
+          ctx.globalAlpha = Math.max(0, 1 - f.age / f.life);
+          ctx.font = "900 " + f.size + "px 'Noto Sans SC', sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.9)";
+          ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+        });
+        ctx.globalAlpha = 1;
+        /* dirty flash */
+        if (flash > 0){
+          ctx.fillStyle = "rgba(194,59,46," + (flash * 0.55) + ")";
+          ctx.fillRect(-16, -16, W + 32, H + 32);
+        }
+      }
+
+      /* ---------- main loop ---------- */
+      var lastTs = 0;
+      function frame(ts){
+        var dt = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+        lastTs = ts;
+        update(dt);
+        draw(ts);
+        requestAnimationFrame(frame);
+      }
+      reset();
+      /* a few demo drops behind the start panel */
+      for (var j = 0; j < 5; j++){
+        spawnDrop();
+        drops[j].y = 60 + j * 82;
+        drops[j].vy = 0;
+      }
+      requestAnimationFrame(frame);
+    })();
+    </script>
+  </body>
+</html>
