@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="喜悦净水净水知识问答：10道题测测你懂不懂净水，答对8题领100元新装券，成都618元/年机器免费送装。">
+<link rel="icon" href="data:,">
+<title>净水知识问答 · 喜悦净水</title>
+<style>
+:root{
+  --bg:#eef6f8; --surface:#ffffff; --surface2:#e3f0f3; --ink:#0b2e3a; --muted:#4a6b76;
+  --line:#cfe2e8; --brand:#087ea4; --brand-dark:#075e7d; --deep:#06394d;
+  --accent:#f59e0b; --accent-ink:#7c4a03; --good:#15803d; --good-bg:#dcfce7;
+  --bad:#b91c1c; --bad-bg:#fee2e2; --shadow:0 18px 45px rgba(6,57,77,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#071e28;--surface:#0d2f3f;--surface2:#123c4f;--ink:#eef8fb;--muted:#a9c6d0;
+  --line:#1e4c60;--brand:#38b6dc;--brand-dark:#7fd3ee;--deep:#04202d;--good:#4ade80;--good-bg:#123524;
+  --bad:#fca5a5;--bad-bg:#3d1a1a;--shadow:0 18px 45px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  font-size:17px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,a{font:inherit}
+button{min-height:48px;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+/* hero */
+.hero{background:var(--deep);color:#fff;padding:34px 0 0;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding-bottom:8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.15;margin:16px 0 12px;letter-spacing:.01em}
+h1 .hl{color:#7fd3ee}
+.lede{font-size:19px;color:#d6edf4;margin:0 0 20px;max-width:34em}
+.hero-facts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px;padding:0;list-style:none}
+.hero-facts li{background:#fff;color:#06394d;font-weight:800;border-radius:12px;padding:8px 14px;font-size:15px}
+.hero-facts li b{color:#b45309}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;
+  padding:13px 24px;font-weight:800;font-size:17px;text-decoration:none;min-height:52px}
+.btn-primary{background:var(--accent);color:#3a2402}
+.btn-primary:hover{background:#fbbf24}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.btn-brand{background:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.btn-brand{color:#04202d}}
+.wave{display:block;width:100%;height:44px;margin-bottom:-1px}
+/* quiz card */
+.quiz-card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);
+  padding:26px;margin:-6px 0 30px;border:1px solid var(--line)}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.quiz-top .tag{font-weight:800;color:var(--brand-dark);font-size:15px}
+.score-pill{background:var(--surface2);border-radius:999px;padding:5px 14px;font-weight:800;font-size:15px}
+.progress{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:16px 0 22px}
+.progress i{display:block;height:100%;width:0;background:var(--brand);border-radius:999px;transition:width .35s ease}
+.q-cat{font-size:14px;font-weight:800;color:var(--brand-dark);margin:0 0 6px}
+.q-text{font-size:clamp(21px,3.4vw,27px);line-height:1.4;margin:0 0 20px;font-weight:800}
+.options{display:grid;gap:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+  background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:16px;
+  padding:15px 16px;font-size:17px;line-height:1.5}
+.opt:hover{border-color:var(--brand)}
+.opt .letter{flex:0 0 32px;height:32px;border-radius:50%;background:var(--surface2);
+  display:grid;place-items:center;font-weight:800;color:var(--brand-dark)}
+.opt.correct{border-color:var(--good);background:var(--good-bg)}
+.opt.correct .letter{background:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .letter{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default;opacity:1}
+.feedback{margin-top:18px;border-radius:16px;padding:16px 18px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--good-bg)}
+.feedback.no{background:var(--bad-bg)}
+.feedback b{font-size:18px}
+.feedback p{margin:6px 0 0}
+.quiz-foot{margin-top:20px;display:flex;justify-content:flex-end}
+.next-btn{display:none}
+.next-btn.show{display:inline-flex}
+/* start / result */
+.panel{text-align:center;padding:14px 4px 6px}
+.drop{width:76px;height:76px;margin:0 auto 8px;display:grid;place-items:center;
+  background:var(--surface2);border-radius:50%}
+.panel h2{font-size:28px;margin:8px 0 8px}
+.panel p{color:var(--muted);margin:0 auto 20px;max-width:30em}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 24px;padding:0;list-style:none}
+.rules li{background:var(--surface2);border-radius:14px;padding:14px 8px;font-weight:800;font-size:15px}
+.rules li span{display:block;font-size:24px;color:var(--brand-dark)}
+.score-big{font-size:64px;font-weight:900;line-height:1;color:var(--brand-dark);margin:10px 0 4px}
+.coupon{border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));
+  border-radius:18px;padding:20px;margin:20px auto;max-width:480px;text-align:center}
+.coupon .amt{font-size:40px;font-weight:900;color:#b45309;line-height:1.2}
+@media (prefers-color-scheme:dark){.coupon .amt{color:#fbbf24}}
+.coupon code{display:inline-block;font-size:20px;font-weight:800;letter-spacing:.06em;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 16px;margin:10px 0}
+.coupon p{margin:6px 0;color:var(--muted);font-size:15px}
+.result-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.btn-outline{background:transparent;color:var(--brand-dark);border:2px solid var(--brand)}
+.copy-note{font-size:14px;color:var(--good);font-weight:700;min-height:22px;margin:10px 0 0}
+/* sections */
+section.block{padding:14px 0 34px}
+h2.sec{font-size:clamp(25px,4vw,34px);margin:0 0 8px}
+.sec-sub{color:var(--muted);margin:0 0 22px;font-size:17px}
+.know-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.know{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.know h3{margin:0 0 8px;font-size:19px}
+.know p{margin:0;color:var(--muted)}
+.know .num{font-size:30px;font-weight:900;color:var(--brand-dark)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:800;font-size:18px;padding:18px 20px;min-height:52px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;font-size:24px;color:var(--brand-dark);line-height:1}
+details[open] summary::after{content:"−"}
+details .ans{padding:0 20px 18px;color:var(--muted)}
+details .ans p{margin:0}
+/* embed */
+.embed{background:var(--deep);color:#fff;border-radius:22px;padding:28px;margin-bottom:34px}
+.embed h2{margin:0 0 8px;font-size:clamp(24px,4vw,32px)}
+.embed p{color:#d6edf4;margin:0 0 16px}
+.embed pre{background:#02161f;color:#a5e3f7;border-radius:14px;padding:18px;overflow-x:auto;
+  font-size:14px;line-height:1.6;margin:0 0 16px;white-space:pre-wrap;word-break:break-all}
+.embed ol{margin:0 0 20px;padding-left:22px;color:#d6edf4}
+.embed ol li{margin-bottom:6px}
+.embed .copy-note{color:#4ade80}
+/* footer */
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted)}
+.foot-grid{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-start}
+footer .brandline{font-size:20px;font-weight:900;color:var(--ink)}
+footer a{color:var(--brand-dark);font-weight:700}
+.foot-links{display:flex;flex-wrap:wrap;gap:10px}
+.foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;
+  border:2px solid var(--line);border-radius:999px;text-decoration:none;background:var(--surface)}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:6px}
+  .know-grid{grid-template-columns:1fr}
+  .quiz-card{padding:20px 16px}
+  .rules{grid-template-columns:repeat(3,1fr)}
+  .rules li{font-size:13px;padding:12px 4px}
+  .embed{padding:22px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">喜悦净水 · 成都同城服务</span>
+      <h1>净水知识问答<br><span class="hl">你家水喝对了吗？</span></h1>
+      <p class="lede">10 道题，约 2 分钟。滤芯多久换、水垢咋回事、618 元一年到底包含啥——答完心里就有数了。</p>
+      <ul class="hero-facts">
+        <li>答对 8 题领 <b>100 元新装券</b></li>
+        <li>618 元/年 · 首年用券 <b>518 元</b></li>
+        <li>机器免费送 · 免费安装</li>
+      </ul>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#quiz">开始答题</a>
+        <a class="btn btn-ghost" href="tel:18302868492">电话咨询 18302868492</a>
+      </div>
+    </div>
+    <div>
+      <!-- quiz mounts here on desktop flow below; hero right shows mini summary -->
+      <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:24px;margin-bottom:30px">
+        <p style="margin:0 0 14px;font-weight:800;font-size:18px">净水找喜悦，省心又喜悦</p>
+        <p style="margin:0 0 10px;color:#d6edf4">每年 618 元服务费，滤芯、耗材、维护、维修全免费，一年至少换一次滤芯，不用自己记日子、不用自己买滤芯。</p>
+        <p style="margin:0;color:#d6edf4">服务范围：锦江、青羊、金牛、武侯、成华、高新、新都、温江、双流、郫都、龙泉驿、天府新区。</p>
+      </div>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,32 C240,58 480,4 720,26 C960,48 1200,10 1440,32 L1440,60 L0,60 Z" fill="var(--bg)"></path></svg>
+</header>
+
+<main class="wrap">
+  <!-- QUIZ -->
+  <div class="quiz-card" id="quiz">
+    <div id="quizBody"></div>
+  </div>
+
+  <!-- KNOWLEDGE -->
+  <section class="block" aria-labelledby="knowTitle">
+    <h2 class="sec" id="knowTitle">先看三条，答题不慌</h2>
+    <p class="sec-sub">成都家里最常见的三个净水问题，先说清。</p>
+    <div class="know-grid">
+      <article class="know">
+        <div class="num">11–18 个月</div>
+        <h3>滤芯更换周期</h3>
+        <p>滤芯不是装上就不管了。喜悦净水一年至少上门换一次滤芯，耗材和人工都包含在 618 元服务费里，到期我们提醒、我们上门。</p>
+      </article>
+      <article class="know">
+        <div class="num">0.0001 微米</div>
+        <h3>RO 反渗透过滤精度</h3>
+        <p>RO 膜能拦下水垢的钙镁离子、重金属和细菌病毒，出水可直接饮用。烧水壶不再结一层白垢，就是最直观的变化。</p>
+      </article>
+      <article class="know">
+        <div class="num">618 元 / 年</div>
+        <h3>机器不用买</h3>
+        <p>机器免费送、免费安装，首次最低两年起。滤芯耗材、维护、维修全免费，不用一次掏几千块买机器，也不用怕坏了没人管。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" aria-labelledby="faqTitle">
+    <h2 class="sec" id="faqTitle">大家常问的</h2>
+    <p class="sec-sub">点开就能看，答题里也会考到。</p>
+    <details>
+      <summary>618 元一年，到底包含哪些？</summary>
+      <div class="ans"><p>机器免费送、免费安装；滤芯、耗材、维护、维修全免费，一年至少换一次滤芯。首次最低两年起。答题通关领 100 元券，首年只要 518 元。</p></div>
+    </details>
+    <details>
+      <summary>家里已经有净水器，能以旧换新吗？</summary>
+      <div class="ans"><p>可以。旧机免费评估、抵扣金额当面说清，不玩虚的。打电话 18302868492 约上门看机就行。</p></div>
+    </details>
+    <details>
+      <summary>只想换滤芯、修机器，可以吗？</summary>
+      <div class="ans"><p>可以，净水器维修、更换滤芯都接。上门费一般 80 元，配件另算，修之前先报价、同意了再修。</p></div>
+    </details>
+    <details>
+      <summary>成都哪些地方能上门？</summary>
+      <div class="ans"><p>锦江、青羊、金牛、武侯、成华、高新、新都、温江、双流、郫都、龙泉驿、天府新区都可以。我们在温江，本地上门快。</p></div>
+    </details>
+    <details>
+      <summary>通关优惠券怎么用？</summary>
+      <div class="ans"><p>答对 8 题以上，页面会生成一张带券码的 100 元新装券，7 天内有效。截图保存，联系我们时报券码核销，一人一张，新装即可使用。</p></div>
+    </details>
+  </section>
+
+  <!-- EMBED -->
+  <section class="embed" aria-labelledby="embedTitle">
+    <h2 id="embedTitle">可以嵌入官网网页吗？可以。</h2>
+    <p>这个问答就是一个独立网页，和接水滴、滤芯消消乐一样，上传到官网后把下面这段代码贴进官网页面，访客在页面里就能直接答题，不用跳转。</p>
+    <ol>
+      <li>把本页文件上传到官网，命名为 <b>quiz.html</b>（和 game.html、game2.html 放一起）。</li>
+      <li>在官网想放问答的位置，贴入下面这段嵌入代码。</li>
+      <li>朋友圈、抖音简介发官网链接，别人点开就能答题领券。</li>
+    </ol>
+    <pre id="embedCode">&lt;iframe src="https://www.xiyuejingshui.cn/quiz.html"
+  style="width:100%;height:860px;border:0;border-radius:16px"
+  loading="lazy" title="喜悦净水·净水知识问答"&gt;&lt;/iframe&gt;</pre>
+    <button class="btn btn-primary" id="copyEmbed" type="button">复制嵌入代码</button>
+    <p class="copy-note" id="embedNote" role="status"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brandline">喜悦净水</div>
+      <p style="margin:6px 0">成都温江 · 商用家用净水 · 净水找喜悦，省心又喜悦<br>
+      电话 <a href="tel:18302868492">18302868492</a> · 官网 <a href="https://www.xiyuejingshui.cn/" target="_blank" rel="noopener">www.xiyuejingshui.cn</a></p>
+    </div>
+    <nav class="foot-links" aria-label="喜悦净水小游戏">
+      <a href="https://www.xiyuejingshui.cn/game.html" target="_blank" rel="noopener">玩接水滴领券</a>
+      <a href="https://www.xiyuejingshui.cn/game2.html" target="_blank" rel="noopener">玩滤芯消消乐领券</a>
+      <a href="#quiz">回到答题</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+var QUESTIONS=[
+ {cat:"水垢常识",q:"烧水壶底那层白白的水垢，主要是水里什么东西留下的？",
+  opts:["钙、镁等矿物质","铁锈和泥沙","氯气","细菌尸体"],a:0,
+  why:"水垢主要是钙、镁离子加热后沉淀形成的。RO 反渗透能把钙镁离子拦下来，烧水壶就不容易结垢了。"},
+ {cat:"过滤原理",q:"RO 反渗透净水器的过滤精度大约是多少？",
+  opts:["0.1 微米","0.01 微米","0.0001 微米","1 微米"],a:2,
+  why:"RO 膜孔径约 0.0001 微米，比细菌、病毒还小得多，所以出水可以直接饮用。"},
+ {cat:"滤芯保养",q:"滤芯到期了还不换，最可能出现什么情况？",
+  opts:["水变得更甜","出水变慢、口感变差，过滤效果下降","机器自动升级","水压变大"],a:1,
+  why:"滤芯堵满后出水变慢，吸附、过滤能力也下降。喜悦净水一年至少上门换一次滤芯，不用自己记日子。"},
+ {cat:"故障判断",q:"净水器出水突然变小了，先怀疑哪里？",
+  opts:["水龙头坏了","滤芯堵塞该换了","家里电压低","水管太新"],a:1,
+  why:"出水变小十有八九是滤芯堵了。换芯周期一般 11–18 个月，618 元服务费里换芯免费。"},
+ {cat:"水质指标",q:"TDS 值测的是什么？",
+  opts:["水里溶解性固体的总量","细菌数量","水的温度","水的酸碱度"],a:0,
+  why:"TDS 反映水中溶解性固体总量，数值低说明过滤得干净，但它不能单独判断水能不能喝，还要看细菌等指标。"},
+ {cat:"饮水习惯",q:"装了 RO 净水器，出水还需要烧开再喝吗？",
+  opts:["必须烧开","不用，可直接饮用","要晾一天","只能洗菜"],a:1,
+  why:"RO 出水达到直饮标准，打开龙头就能喝，泡茶、冲奶粉、煮饭都方便。"},
+ {cat:"喜悦净水",q:"喜悦净水 618 元/年的服务，包含哪些？",
+  opts:["只有机器，滤芯自己买","机器免费送装，滤芯耗材、维护、维修全免费","只包安装","只包第一年滤芯"],a:1,
+  why:"618 元是全年服务费：机器免费送、免费安装，滤芯耗材、维护、维修全免费，首次最低两年起。"},
+ {cat:"喜悦净水",q:"喜悦净水的滤芯多久换一次？",
+  opts:["装上就不用换","一年至少换一次，我们上门换","五年换一次","坏了再说"],a:1,
+  why:"一年至少换一次滤芯，耗材和人工都含在服务费里，到期我们提醒、我们上门。"},
+ {cat:"算笔账",q:"答题通关领 100 元新装券后，618 元首年实际付多少？",
+  opts:["618 元","518 元","418 元","免费用一年"],a:1,
+  why:"618 − 100 = 518 元，首年 518 元，机器、安装、滤芯、维修全包。"},
+ {cat:"服务范围",q:"喜悦净水在成都哪些区域能上门？",
+  opts:["只做温江","锦江、青羊、武侯、高新、温江、双流等主城区及周边","只做外地","全四川都跑"],a:1,
+  why:"服务覆盖锦江、青羊、金牛、武侯、成华、高新、新都、温江、双流、郫都、龙泉驿、天府新区，本地上门快。"}
+];
+
+var state={idx:0,score:0,answered:false,order:[]};
+var body=document.getElementById("quizBody");
+var LETTERS=["A","B","C","D"];
+
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function showStart(){
+  body.innerHTML=
+  '<div class="panel">'+
+    '<div class="drop"><svg width="38" height="46" viewBox="0 0 38 46" aria-hidden="true"><path d="M19 2 C19 2 4 20 4 29 a15 15 0 0 0 30 0 C34 20 19 2 19 2Z" fill="#087ea4"/><ellipse cx="13" cy="30" rx="4" ry="6" fill="#bfe7f3" opacity=".8"/></svg></div>'+
+    '<h2>测测你懂不懂净水</h2>'+
+    '<p>每题选完立刻告诉你对不对、为什么。答对 8 题以上，领 100 元新装券，618 首年只要 518 元。</p>'+
+    '<ul class="rules"><li><span>10</span>道题</li><li><span>2 分钟</span>答完</li><li><span>8 题</span>通关领券</li></ul>'+
+    '<button class="btn btn-brand" id="startBtn" type="button" style="min-width:220px">开始答题</button>'+
+  '</div>';
+  document.getElementById("startBtn").addEventListener("click",function(){
+    state={idx:0,score:0,answered:false,order:shuffle(QUESTIONS.map(function(_,i){return i;}))};
+    showQuestion();
+  });
+}
+
+function showQuestion(){
+  state.answered=false;
+  var q=QUESTIONS[state.order[state.idx]];
+  var pct=Math.round(state.idx/QUESTIONS.length*100);
+  var optsHtml=q.opts.map(function(o,i){
+    return '<button class="opt" type="button" data-i="'+i+'"><span class="letter">'+LETTERS[i]+'</span><span>'+esc(o)+'</span></button>';
+  }).join("");
+  body.innerHTML=
+    '<div class="quiz-top"><span class="tag">第 '+(state.idx+1)+' / '+QUESTIONS.length+' 题</span>'+
+    '<span class="score-pill">已答对 '+state.score+' 题</span></div>'+
+    '<div class="progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+    '<p class="q-cat">'+esc(q.cat)+'</p>'+
+    '<p class="q-text">'+esc(q.q)+'</p>'+
+    '<div class="options">'+optsHtml+'</div>'+
+    '<div class="feedback" id="feedback" role="status"></div>'+
+    '<div class="quiz-foot"><button class="btn btn-brand next-btn" id="nextBtn" type="button">'+
+      (state.idx===QUESTIONS.length-1?"看结果领券":"下一题")+'</button></div>';
+  var btns=body.querySelectorAll(".opt");
+  btns.forEach(function(btn){
+    btn.addEventListener("click",function(){answer(parseInt(btn.getAttribute("data-i"),10),q,btns);});
+  });
+  document.getElementById("nextBtn").addEventListener("click",function(){
+    state.idx++;
+    if(state.idx>=QUESTIONS.length){showResult();}else{showQuestion();}
+    document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+
+function answer(pick,q,btns){
+  if(state.answered)return;
+  state.answered=true;
+  var right=pick===q.a;
+  if(right)state.score++;
+  btns.forEach(function(btn,i){
+    btn.disabled=true;
+    if(i===q.a)btn.classList.add("correct");
+    else if(i===pick)btn.classList.add("wrong");
+  });
+  var fb=document.getElementById("feedback");
+  fb.className="feedback show "+(right?"ok":"no");
+  fb.innerHTML="<b>"+(right?"答对了":"差一点，正确答案是 "+LETTERS[q.a])+"</b><p>"+esc(q.why)+"</p>";
+  document.getElementById("nextBtn").classList.add("show");
+  var pill=body.querySelector(".score-pill");
+  if(pill)pill.textContent="已答对 "+state.score+" 题";
+  var bar=body.querySelector(".progress i");
+  if(bar)bar.style.width=Math.round((state.idx+1)/QUESTIONS.length*100)+"%";
+}
+
+function couponCode(){
+  var d=new Date();
+  var ymd=""+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2);
+  var rand=("0000"+Math.floor(Math.random()*10000)).slice(-4);
+  return "XYJS-"+ymd.slice(2)+"-"+rand;
+}
+
+function showResult(){
+  var s=state.score, pass=s>=8;
+  var title,desc;
+  if(s===10){title="满分！净水行家";desc="10 道全对，你比很多卖净水器的都懂。";}
+  else if(pass){title="通关了！";desc="净水知识过关，100 元新装券是你的了。";}
+  else if(s>=5){title="就差一点";desc="答对 8 题就能领 100 元券，再来一次试试，刚才的讲解都看过了。";}
+  else{title="别灰心";desc="净水门道不少，看完每题讲解再答一次，8 题通关领 100 元券。";}
+  var code=couponCode();
+  var until=new Date(Date.now()+7*24*3600*1000);
+  var untilStr=until.getFullYear()+"年"+(until.getMonth()+1)+"月"+until.getDate()+"日";
+  var couponHtml=pass?
+    '<div class="coupon"><div>喜悦净水 · 新装立减</div><div class="amt">¥100</div>'+
+    '<div>618 元/年首年用券只要 <b>518 元</b></div>'+
+    '<code id="couponCode">'+code+'</code>'+
+    '<p>有效期至 '+untilStr+'（7 天）· 一人一张 · 截图保存，报券码核销</p></div>':
+    '<div class="coupon"><div>通关奖励</div><div class="amt">¥100 新装券</div>'+
+    '<p>答对 8 题以上即可领取，618 首年只要 518 元</p></div>';
+  body.innerHTML=
+    '<div class="panel"><h2>'+title+'</h2>'+
+    '<div class="score-big">'+s+'<span style="font-size:26px;color:var(--muted)"> / 10 题</span></div>'+
+    '<p>'+desc+'</p>'+couponHtml+
+    '<div class="result-actions">'+
+      (pass?'<button class="btn btn-primary" id="copyCoupon" type="button">复制券码</button>':'')+
+      '<a class="btn btn-brand" href="tel:18302868492">打电话用券 18302868492</a>'+
+      '<button class="btn btn-outline" id="againBtn" type="button">再答一次</button>'+
+    '</div><p class="copy-note" id="couponNote" role="status"></p></div>';
+  document.getElementById("againBtn").addEventListener("click",showStart);
+  var cc=document.getElementById("copyCoupon");
+  if(cc)cc.addEventListener("click",function(){
+    copyText("喜悦净水100元新装券 券码："+code+"（有效期至"+untilStr+"）",
+      document.getElementById("couponNote"),"券码已复制，联系我们时发过来即可核销。");
+  });
+}
+
+function copyText(text,noteEl,okMsg){
+  function done(){if(noteEl)noteEl.textContent=okMsg;}
+  function fail(){if(noteEl)noteEl.textContent="复制没成功，长按选中文字手动复制也可以。";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});
+  }else{fallback();}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy")?done():fail();}catch(e){fail();}
+    document.body.removeChild(ta);
+  }
+}
+
+document.getElementById("copyEmbed").addEventListener("click",function(){
+  var code='<iframe src="https://www.xiyuejingshui.cn/quiz.html"\n  style="width:100%;height:860px;border:0;border-radius:16px"\n  loading="lazy" title="喜悦净水·净水知识问答"></iframe>';
+  copyText(code,document.getElementById("embedNote"),"嵌入代码已复制，贴到官网页面里就能用。");
+});
+
+showStart();
+</script>
+</body>
+</html>
