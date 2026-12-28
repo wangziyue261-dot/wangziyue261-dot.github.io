@@ -43,6 +43,13 @@
   .progress .row .pct{color:var(--blue)}
   .bar{height:16px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);overflow:hidden}
   .bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#0284c7 60%,#10b981);transition:width .45s ease}
+  .coupon-teaser{
+    margin-top:12px;display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 14px;
+    background:linear-gradient(120deg,#fde68a,#fbbf24);color:#7c2d12;box-shadow:var(--shadow);
+    font-size:15px;font-weight:900;line-height:1.45;
+  }
+  .coupon-teaser svg{flex:none;width:30px;height:30px}
+  .coupon-teaser small{display:block;font-size:12.5px;font-weight:700;color:#92400e}
   .board-shell{position:relative;margin-top:12px}
   .board{
     position:relative;width:100%;aspect-ratio:1/1;border-radius:20px;overflow:hidden;
@@ -95,11 +102,36 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .overlay{
-    position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;
-    background:rgba(3,37,58,.66);backdrop-filter:blur(3px);border-radius:20px;
+    position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(3,37,58,.7);backdrop-filter:blur(3px);
   }
   .overlay.show{display:flex}
-  .panel{background:var(--card);color:var(--ink);border-radius:20px;padding:24px 22px;text-align:center;max-width:360px;width:100%;box-shadow:var(--shadow)}
+  .panel{background:var(--card);color:var(--ink);border-radius:20px;padding:22px 20px;text-align:center;max-width:380px;width:100%;max-height:calc(100dvh - 48px);overflow-y:auto;box-shadow:var(--shadow)}
+  .coupon{
+    display:none;position:relative;margin:14px 0 4px;border-radius:16px;overflow:hidden;text-align:left;color:#fff;
+    background:linear-gradient(125deg,#f97316,#dc2626 72%);box-shadow:0 8px 20px rgba(220,38,38,.35);
+  }
+  .coupon.show{display:flex}
+  .coupon .amt{flex:none;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 4px;border-right:2px dashed rgba(255,255,255,.65)}
+  .coupon .amt .num{font-size:40px;font-weight:900;line-height:1}
+  .coupon .amt .num small{font-size:18px}
+  .coupon .amt .unit{font-size:13px;font-weight:800;margin-top:5px;color:#ffedd5}
+  .coupon .det{flex:1;padding:13px 14px 12px;min-width:0}
+  .coupon .det .t{font-size:18px;font-weight:900;line-height:1.3}
+  .coupon .det p{margin:4px 0 0;font-size:13px;line-height:1.55;color:#fff7ed;font-weight:700}
+  .coupon .det .code{margin-top:7px;font-size:14px;font-weight:900;letter-spacing:.06em;background:rgba(255,255,255,.18);border-radius:8px;padding:5px 9px;display:inline-block}
+  .coupon .stamp{
+    display:none;position:absolute;right:10px;top:10px;transform:rotate(12deg);
+    border:2.5px solid #fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:900;letter-spacing:.14em;
+  }
+  .coupon.claimed .stamp{display:block}
+  .coupon-actions{display:none;gap:8px;margin-top:10px}
+  .coupon-actions.show{display:flex}
+  .coupon-actions .btn{flex:1;min-height:48px;font-size:15.5px;padding:10px 6px}
+  .btn.claim{background:linear-gradient(160deg,#f97316,#dc2626);color:#fff;border-color:transparent}
+  .coupon-note{display:none;margin:9px 2px 0;font-size:13px;line-height:1.6;color:var(--muted);font-weight:700;text-align:left}
+  .coupon-note.show{display:block}
   .panel .big{font-size:30px;font-weight:900;margin:0 0 6px}
   .panel .stars{font-size:34px;letter-spacing:6px;color:var(--accent);line-height:1.2}
   .panel .stars .off{color:var(--line)}
@@ -111,6 +143,7 @@
     background:var(--card);border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(3,80,120,.12);
   }
   .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.78;cursor:default}
   .btn.primary{background:linear-gradient(160deg,#0ea5e9,#0369a1);color:#fff;border-color:transparent;width:100%;font-size:18px;margin-top:12px}
   .btn.call{background:linear-gradient(160deg,#34d399,#059669);color:#fff;border-color:transparent;width:100%;margin-top:10px;text-decoration:none;display:flex;align-items:center;justify-content:center}
   .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -166,6 +199,11 @@
     <div class="bar"><i id="barFill"></i></div>
   </div>
 
+  <div class="coupon-teaser">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 15a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5a5 5 0 0 0 0 10v5a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-5a5 5 0 0 0 0-10z" fill="#fff7ed" stroke="#c2410c" stroke-width="3"/><path d="M31 13v22" stroke="#c2410c" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/><text x="18.5" y="31" font-size="17" font-weight="900" fill="#c2410c" text-anchor="middle">¥</text></svg>
+    <div>通关第 3 关，领 100 元新装立减券<small>618 元租赁首年只要 518 元 · 新装即可使用</small></div>
+  </div>
+
   <div class="board-shell">
     <div class="board" id="board" aria-label="滤芯消消乐棋盘"></div>
     <div class="toast" id="toast"></div>
@@ -174,6 +212,21 @@
         <p class="big" id="ovTitle">过关啦！</p>
         <div class="stars" id="ovStars"></div>
         <p id="ovText"></p>
+        <div class="coupon" id="coupon">
+          <div class="amt"><div class="num"><small>¥</small>100</div><div class="unit">现金立减</div></div>
+          <div class="det">
+            <div class="t">喜悦净水 · 新装立减券</div>
+            <p>618 元租赁首年可用，立减后只要 518 元；<br>家里已装净水器的，换滤芯可抵 50 元。</p>
+            <span class="code" id="couponCode">领取后生成专属券码</span>
+            <p id="couponValid">领取后 7 天内有效 · 一人一张</p>
+          </div>
+          <div class="stamp">已领取</div>
+        </div>
+        <div class="coupon-actions" id="couponActions">
+          <button class="btn claim" id="btnClaim" type="button">领取优惠券</button>
+          <button class="btn" id="btnCopyCode" type="button" style="display:none">复制券码</button>
+        </div>
+        <p class="coupon-note" id="couponNote">领取后请<b>截图保存</b>本页，打电话或加微信出示截图核销，新装当天即可抵扣。截图转发无效，核销时需对手机号，一人限用一张。</p>
         <button class="btn primary" id="ovBtn" type="button">下一关</button>
         <a class="btn call" href="tel:18302868492">免费上门测水 · 18302868492</a>
       </div>
@@ -187,7 +240,7 @@
     <button class="btn" id="btnSound" type="button">声音：开</button>
   </div>
 
-  <p class="how">点选一块，再点旁边的交换；也可以<b>直接滑动</b>。三个一样的连成一排就消除，<b>四连横扫一整行</b>，<b>五连全屏净化</b>，连锁消除分数翻倍！</p>
+  <p class="how">点选一块，再点旁边的交换；也可以<b>直接滑动</b>。三个一样的连成一排就消除，<b>四连横扫一整行</b>，<b>五连全屏净化</b>，连锁消除分数翻倍！<b>通关第 3 关领 100 元新装立减券</b>，新装当天就能用。</p>
 
   <section class="tip">
     <div class="drop" aria-hidden="true">
@@ -239,6 +292,7 @@
   var level = 1, score = 0, target = 0, moves = 0, shuffles = 3, typeCount = 5;
   var grid = [];        // grid[r][c] = tile {id,type,r,c,el}
   var selected = null, busy = false, soundOn = true, nextId = 1, toastTimer = null;
+  var couponClaimed = false, couponCode = "", couponExpiry = "";
 
   // background cells
   for (var r0 = 0; r0 < N; r0++) for (var c0 = 0; c0 < N; c0++) {
@@ -549,16 +603,38 @@
     busy = false;
   }
 
+  function fmtDate(d){
+    return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+  }
+  function showCoupon(){
+    document.getElementById("coupon").classList.add("show");
+    document.getElementById("couponActions").classList.add("show");
+    document.getElementById("couponNote").classList.add("show");
+  }
+  function hideCoupon(){
+    document.getElementById("coupon").classList.remove("show");
+    document.getElementById("couponActions").classList.remove("show");
+    document.getElementById("couponNote").classList.remove("show");
+  }
+
   function endLevel(won){
     var title = document.getElementById("ovTitle");
     var stars = document.getElementById("ovStars");
     var text = document.getElementById("ovText");
     var btn = document.getElementById("ovBtn");
+    hideCoupon();
     if (won){
       var s = moves >= 8 ? 3 : moves >= 4 ? 2 : 1;
       title.textContent = "第 " + level + " 关净化完成！";
       stars.innerHTML = "★".repeat(s) + '<span class="off">' + "★".repeat(3 - s) + "</span>";
-      text.innerHTML = "得分 <b>" + score + "</b>，还剩 <b>" + moves + "</b> 步。<br>水清了，心情也清爽。下一关目标更高，敢不敢来？";
+      if (level >= 3 && !couponClaimed){
+        text.innerHTML = "得分 <b>" + score + "</b>，还剩 <b>" + moves + "</b> 步。<br><b>通关奖励到了</b>，100 元新装立减券点下方领取！";
+        showCoupon();
+      } else if (level < 3){
+        text.innerHTML = "得分 <b>" + score + "</b>，还剩 <b>" + moves + "</b> 步。<br>再过 <b>" + (3 - level) + " 关</b>，就能领 <b>100 元新装立减券</b>，加油！";
+      } else {
+        text.innerHTML = "得分 <b>" + score + "</b>，还剩 <b>" + moves + "</b> 步。<br>水清了，心情也清爽。优惠券记得 7 天内用掉哦。";
+      }
       btn.textContent = "下一关";
       sndWin();
       if (navigator.vibrate) navigator.vibrate([40,60,40,60,90]);
@@ -652,6 +728,44 @@
     soundOn = !soundOn;
     this.textContent = soundOn ? "声音：开" : "声音：关";
     if (soundOn) beep(700, 0.1);
+  });
+
+  document.getElementById("btnClaim").addEventListener("click", function(){
+    if (couponClaimed) return;
+    couponClaimed = true;
+    var now = new Date();
+    var expiry = new Date(now.getTime() + 7 * 24 * 3600 * 1000);
+    couponExpiry = fmtDate(expiry);
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", suffix = "";
+    for (var i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+    var mm = ("0" + (now.getMonth() + 1)).slice(-2), dd = ("0" + now.getDate()).slice(-2);
+    couponCode = "XY" + mm + dd + "-" + suffix;
+    document.getElementById("coupon").classList.add("claimed");
+    document.getElementById("couponCode").textContent = "券码 " + couponCode;
+    document.getElementById("couponValid").textContent =
+      "领取日 " + fmtDate(now) + " · 有效期至 " + couponExpiry + " · 一人一张";
+    this.textContent = "已领取，截图保存";
+    this.disabled = true;
+    document.getElementById("btnCopyCode").style.display = "";
+    sndWin();
+    if (navigator.vibrate) navigator.vibrate([40,60,90]);
+  });
+  document.getElementById("btnCopyCode").addEventListener("click", function(){
+    var btn = this;
+    function done(ok){ btn.textContent = ok ? "券码已复制" : "复制失败，截图保存"; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(couponCode).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = couponCode;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      ta.remove();
+      done(ok);
+    }
   });
 
   startLevel(1);
