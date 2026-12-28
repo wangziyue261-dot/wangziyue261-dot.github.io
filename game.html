@@ -161,6 +161,58 @@
       .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
       .btn-row .btn{flex:1;min-width:128px}
       .overlay .fine{font-size:12.5px;color:#7ba0b5}
+      #overOverlay{justify-content:flex-start;overflow-y:auto}
+      #overOverlay .panel{margin:auto 0}
+      .reward-pill{
+        display:inline-block;text-align:center;background:#fff3e2;color:#c2540a;
+        border:1.5px dashed #ff9a3d;font-weight:900;font-size:13.5px;
+        border-radius:99px;padding:6px 14px;line-height:1.45;
+      }
+      .reward-pill b{color:#e85f04;font-size:15px}
+      /* coupon ticket */
+      .coupon{
+        position:relative;width:100%;text-align:left;color:#fff;border-radius:16px;
+        background:linear-gradient(120deg,#ff8c2e,#f96d00 58%,#e85f04);
+        box-shadow:0 10px 24px rgba(249,109,0,.38);overflow:hidden;
+      }
+      .coupon::before,.coupon::after{
+        content:"";position:absolute;top:64px;width:18px;height:18px;border-radius:50%;
+        background:rgba(255,255,255,.96);z-index:2;
+      }
+      .coupon::before{left:-9px}.coupon::after{right:-9px}
+      .coupon-main{display:flex;align-items:center;gap:12px;padding:13px 16px 11px}
+      .coupon-amt{flex:none;text-align:center;line-height:1}
+      .coupon-amt .yuan{font-size:17px;font-weight:900;vertical-align:top}
+      .coupon-amt .num{font-size:46px;font-weight:900;letter-spacing:-.02em}
+      .coupon-amt .off{display:block;font-size:12px;font-weight:900;margin-top:3px;color:#ffe3c2}
+      .coupon-info{min-width:0}
+      .coupon-info h4{margin:0 0 3px;font-size:16.5px;font-weight:900;line-height:1.35}
+      .coupon-info p{margin:0;font-size:12.5px;line-height:1.55;color:#fff0df}
+      .coupon-info p b{color:#fff}
+      .coupon-meta{
+        display:flex;flex-wrap:wrap;gap:3px 12px;padding:8px 16px 11px;
+        border-top:1.5px dashed rgba(255,255,255,.65);
+        font-size:11.5px;font-weight:700;color:#fff0df;font-variant-numeric:tabular-nums;
+      }
+      .coupon-meta .code{color:#fff;font-weight:900;letter-spacing:.04em}
+      .coupon-actions{display:flex;gap:8px;width:100%}
+      .coupon-actions .btn{flex:1;min-width:0;min-height:44px;padding:9px 10px;font-size:14.5px}
+      .locked{
+        width:100%;background:#fff8f0;border:1.5px dashed #ffc98a;border-radius:16px;
+        padding:11px 14px;text-align:left;
+      }
+      .locked b{color:#c2540a;font-size:14.5px}
+      .locked p{margin:3px 0 8px;font-size:12.5px;color:#8a6a4a;line-height:1.55}
+      .goalbar{height:9px;border-radius:99px;background:#ffe3c2;overflow:hidden}
+      .goalbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9a3d,#f96d00);transition:width .4s ease}
+      /* compact settlement when the coupon is showing, so actions stay in view */
+      .overlay .panel.compact{gap:8px !important;padding:16px 18px 14px}
+      .overlay .panel.compact h2{font-size:28px}
+      .overlay .panel.compact .big-score{font-size:38px}
+      .overlay .panel.compact .stat-row{display:none}
+      .overlay .panel.compact .coupon-main{padding:10px 14px 8px}
+      .overlay .panel.compact .coupon-amt .num{font-size:38px}
+      .overlay .panel.compact .coupon-meta{padding:6px 14px 9px;font-size:11px}
       /* ---------- side column ---------- */
       .side{display:flex;flex-direction:column;gap:16px;padding-top:6px;min-width:0}
       .brand-line{display:flex;align-items:center;gap:9px;font-weight:900;color:var(--deep);font-size:15px}
@@ -217,6 +269,17 @@
       .cta-row{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
       .cta-row .btn{flex:1;min-width:150px}
       .btn-white{background:#fff;color:#075a8c;box-shadow:0 8px 20px rgba(0,30,50,.25)}
+      .prize-card{border:2px dashed #ff9a3d;background:linear-gradient(180deg,#fff8f0,var(--card))}
+      @media (prefers-color-scheme: dark){.prize-card{background:linear-gradient(180deg,#3d2708,var(--card))}}
+      .prize-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+      .prize-head .amt{font-size:34px;font-weight:900;color:var(--orange-dark);line-height:1}
+      @media (prefers-color-scheme: dark){.prize-head .amt{color:#ffb066}}
+      .prize-head h3{margin:0}
+      .prize-card p{margin:0 0 8px;font-size:14px;line-height:1.7;color:var(--muted)}
+      .prize-card p b{color:var(--ink)}
+      .prize-rules{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.75;color:var(--muted)}
+      .prize-rules li{padding-left:16px;position:relative}
+      .prize-rules li::before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
       .foot{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.7}
       .foot a{color:var(--blue);font-weight:700;text-decoration:none;padding:6px 2px;display:inline-block}
       @media (max-width:860px){
@@ -265,6 +328,7 @@
             <div class="panel" style="display:flex;flex-direction:column;gap:13px;align-items:center">
               <h2>接水滴大挑战</h2>
               <p>左右滑动杯子，接住<b style="color:#0b84c6">蓝色净水滴</b>得分，<br/>躲开<b style="color:#6b6435">泥水滴</b>，60 秒看你能接多少！</p>
+              <span class="reward-pill">通关奖励 · 满 100 分领<b>新装立减 100 元券</b></span>
               <div class="diff-row" role="group" aria-label="选择难度">
                 <button class="diff-btn" type="button" data-diff="easy" aria-pressed="false">休闲</button>
                 <button class="diff-btn" type="button" data-diff="normal" aria-pressed="true">标准</button>
@@ -289,7 +353,7 @@
 
           <!-- game over -->
           <div class="overlay" id="overOverlay" hidden>
-            <div class="panel" style="display:flex;flex-direction:column;gap:12px;align-items:center">
+            <div class="panel" id="overPanel" style="display:flex;flex-direction:column;gap:12px;align-items:center">
               <h2 id="overTitle">时间到！</h2>
               <div class="big-score" id="finalScore">0</div>
               <span class="title-badge" id="finalTitle">净水小达人</span>
@@ -297,6 +361,29 @@
                 <div class="stat"><div class="n" id="statCaught">0</div><div class="t">接住水滴</div></div>
                 <div class="stat"><div class="n" id="statCombo">0</div><div class="t">最高连击</div></div>
                 <div class="stat"><div class="n" id="statBest">0</div><div class="t">本页最高</div></div>
+              </div>
+              <div class="coupon" id="couponBox" hidden>
+                <div class="coupon-main">
+                  <div class="coupon-amt"><span class="yuan">¥</span><span class="num">100</span><span class="off">新装立减</span></div>
+                  <div class="coupon-info">
+                    <h4>通关奖励券</h4>
+                    <p>618 租赁首年抵 100，<b>实付 518 元</b>；<br/>或换滤芯抵 50 元，二选一。</p>
+                  </div>
+                </div>
+                <div class="coupon-meta">
+                  <span>券码 <span class="code" id="couponCode">—</span></span>
+                  <span id="couponDate">—</span>
+                  <span id="couponExpiry">7 天内有效</span>
+                </div>
+              </div>
+              <div class="coupon-actions" id="couponActions" hidden>
+                <button class="btn btn-ghost" id="saveCouponBtn" type="button">保存券图</button>
+                <button class="btn btn-ghost" id="copyCodeBtn" type="button">复制券码</button>
+              </div>
+              <div class="locked" id="lockedBox" hidden>
+                <b id="lockedTitle">还差 100 分解锁 100 元券</b>
+                <p>单局满 100 分即通关，领新装立减 100 元券（618 首年实付 518 元）。</p>
+                <div class="goalbar"><i id="goalFill" style="width:0%"></i></div>
               </div>
               <p id="overTip">游戏里接的是净水，家里喝的呢？成都同城免费上门测水，看看你家水质怎么样。</p>
               <div class="btn-row">
@@ -314,7 +401,7 @@
         <div>
           <div class="brand-line"><span class="drop" aria-hidden="true"></span>喜悦净水 · 成都温江</div>
           <h1 style="margin-top:10px">接住每一滴<span class="hl">净水</span>，<br/>躲开泥水和水垢</h1>
-          <p class="lede" style="margin-top:10px">60 秒小游戏：杯子接得越准，连击倍数越高。金色水滴是大分，滤芯道具能补命——就像家里装了净水器，好水天天有。</p>
+          <p class="lede" style="margin-top:10px">60 秒小游戏：杯子接得越准，连击倍数越高。金色水滴是大分，滤芯道具能补命——单局满 100 分通关，还能领一张新装立减 100 元券。</p>
         </div>
 
         <div class="card">
@@ -334,6 +421,16 @@
             <li><span class="num">2</span><span>连续接住净水滴攒连击：8 连击得分 ×2，16 连击 ×3，24 连击 ×4。</span></li>
             <li><span class="num">3</span><span>漏接净水滴连击清零；接到泥水滴扣命。3 条命用完或 60 秒到，游戏结束。</span></li>
           </ol>
+        </div>
+
+        <div class="card prize-card">
+          <div class="prize-head"><span class="amt">¥100</span><h3>通关领券，新装就能用</h3></div>
+          <p>单局满 <b>100 分</b>通关，结算页直接发券：618 租赁<b>首年立减 100 元，实付 518 元</b>（第二年起恢复 618 元/年）；家里已有净水器的，也可以换成<b>换滤芯抵 50 元</b>，二选一。</p>
+          <ul class="prize-rules">
+            <li>保存券图或截图，拨打 18302868492 报券码核销，新装时直接抵扣。</li>
+            <li>券面带领取日期和券码，<b>7 天内有效</b>，过期作废。</li>
+            <li>一人一张，按手机号核销；截图转发给别人用不了。</li>
+          </ul>
         </div>
 
         <div class="card cta-card">
@@ -393,6 +490,7 @@
       var score = 0, combo = 0, maxCombo = 0, caught = 0, lives = 3, shield = false;
       var timeLeft = 60, elapsed = 0, spawnTimer = 0, shake = 0, flash = 0, lastTickSec = 60;
       var best = 0, waterLevel = 0;
+      var GOAL = 100, couponUnlocked = false, couponCode = "", couponIssued = null;
       var keys = {};
       var clouds = [
         { x: 70,  y: 44, s: 1.0,  v: 7 },
@@ -479,6 +577,7 @@
         score = 0; combo = 0; maxCombo = 0; caught = 0; lives = 3; shield = false;
         timeLeft = 60; elapsed = 0; spawnTimer = 350; shake = 0; flash = 0;
         lastTickSec = 60; waterLevel = 0;
+        couponUnlocked = false; couponCode = ""; couponIssued = null;
         player.x = W/2; player.targetX = W/2; player.tilt = 0;
         renderHUD();
       }
@@ -511,18 +610,114 @@
         if (s >= 140) return "净水新手村村民";
         return "刚装上净水器";
       }
+      function fmtDate(d){
+        return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+      }
+      function issueCoupon(){
+        if (couponCode) return;
+        couponIssued = new Date();
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", tail = "";
+        for (var i = 0; i < 4; i++) tail += chars.charAt(Math.floor(Math.random() * chars.length));
+        var ymd = couponIssued.getFullYear() +
+          ("0" + (couponIssued.getMonth() + 1)).slice(-2) +
+          ("0" + couponIssued.getDate()).slice(-2);
+        couponCode = "XY" + ymd + "-" + score + "-" + tail;
+        var expiry = new Date(couponIssued.getTime() + 7 * 24 * 3600 * 1000);
+        document.getElementById("couponCode").textContent = couponCode;
+        document.getElementById("couponDate").textContent = fmtDate(couponIssued) + " 领取";
+        document.getElementById("couponExpiry").textContent = fmtDate(expiry) + " 前有效";
+        document.getElementById("saveCouponBtn").textContent = "保存券图";
+        document.getElementById("copyCodeBtn").textContent = "复制券码";
+      }
+      function drawCouponImage(){
+        var c = document.createElement("canvas");
+        c.width = 960; c.height = 560;
+        var g = c.getContext("2d");
+        var expiry = new Date(couponIssued.getTime() + 7 * 24 * 3600 * 1000);
+        g.fillStyle = "#eaf6fc"; g.fillRect(0, 0, 960, 560);
+        var grad = g.createLinearGradient(0, 0, 960, 420);
+        grad.addColorStop(0, "#ff8c2e"); grad.addColorStop(0.6, "#f96d00"); grad.addColorStop(1, "#e85f04");
+        g.fillStyle = grad;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(40, 40, 880, 380, 36); else g.rect(40, 40, 880, 380);
+        g.fill();
+        g.fillStyle = "#ffffff"; g.textBaseline = "alphabetic";
+        g.font = "900 150px 'Noto Sans SC', sans-serif";
+        g.fillText("¥100", 80, 235);
+        g.font = "900 40px 'Noto Sans SC', sans-serif";
+        g.fillText("新装立减 · 通关券", 88, 310);
+        g.font = "700 32px 'Noto Sans SC', sans-serif";
+        g.fillStyle = "#fff0df";
+        g.fillText("618租赁首年抵100元", 480, 170);
+        g.fillText("实付518元", 480, 222);
+        g.fillText("或换滤芯抵50元，二选一", 480, 274);
+        g.fillText("本局得分 " + score + " 分", 480, 326);
+        g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 3; g.setLineDash([12, 10]);
+        g.beginPath(); g.moveTo(80, 348); g.lineTo(880, 348); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "#ffffff";
+        g.font = "900 36px 'Noto Sans SC', sans-serif";
+        g.fillText("券码 " + couponCode, 80, 402);
+        g.fillStyle = "#0b3550";
+        g.font = "700 32px 'Noto Sans SC', sans-serif";
+        g.fillText(fmtDate(couponIssued) + " 领取 · " + fmtDate(expiry) + " 前有效 · 一人一张", 80, 478);
+        g.fillText("喜悦净水 · 成都温江 · 核销电话 18302868492", 80, 528);
+        return c;
+      }
+      document.getElementById("saveCouponBtn").addEventListener("click", function(){
+        if (!couponCode) return;
+        var btn = this;
+        drawCouponImage().toBlob(function(blob){
+          if (!blob){ btn.textContent = "请截图保存本页"; return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "喜悦净水100元券-" + couponCode + ".png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+          btn.textContent = "已保存，去打电话核销";
+        }, "image/png");
+      });
+      document.getElementById("copyCodeBtn").addEventListener("click", function(){
+        if (!couponCode) return;
+        var btn = this;
+        function done(){ btn.textContent = "券码已复制"; }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(couponCode).then(done, function(){ btn.textContent = couponCode; });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = couponCode;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch(_){ btn.textContent = couponCode; }
+          ta.remove();
+        }
+      });
       function endGame(reason){
         state = "over";
         pauseBtn.hidden = true;
         if (score > best) best = score;
-        document.getElementById("overTitle").textContent = reason === "lives" ? "杯子装满泥水啦" : "时间到！";
+        var won = score >= GOAL;
+        document.getElementById("overTitle").textContent = won ? "通关啦！" : (reason === "lives" ? "杯子装满泥水啦" : "时间到！");
         document.getElementById("finalScore").textContent = score;
         document.getElementById("finalTitle").textContent = titleFor(score) + " · " + DIFFS[diffKey].label + "难度";
         document.getElementById("statCaught").textContent = caught;
         document.getElementById("statCombo").textContent = maxCombo;
         document.getElementById("statBest").textContent = best;
-        document.getElementById("overTip").textContent = score >= 450
-          ? "手速这么稳，家里水质也该稳一稳。成都同城免费上门测水，看看你家水质怎么样。"
+        document.getElementById("overPanel").classList.toggle("compact", won);
+        document.getElementById("couponBox").hidden = !won;
+        document.getElementById("couponActions").hidden = !won;
+        document.getElementById("lockedBox").hidden = won;
+        if (won){
+          issueCoupon();
+        } else {
+          document.getElementById("lockedTitle").textContent = "还差 " + (GOAL - score) + " 分解锁 100 元券";
+          document.getElementById("goalFill").style.width = Math.min(100, score / GOAL * 100) + "%";
+        }
+        document.getElementById("overTip").textContent = won
+          ? "保存券图或截图，打电话报券码就能核销。一人一张（按手机号），截图转发无效。"
           : "游戏里接的是净水，家里喝的呢？成都同城免费上门测水，看看你家水质怎么样。";
         overOverlay.hidden = false;
         sndOver(reason !== "lives");
@@ -650,6 +845,13 @@
         floater(drop.x, player.rimY - 30, "+" + pts, drop.type === "gold" ? "#e8890c" : "#075a8c", drop.type === "gold" ? 24 : 19);
         if (combo === 8 || combo === 16 || combo === 24){
           floater(player.x, player.rimY - 66, "连击 ×" + multiplier() + "！", "#f96d00", 23);
+        }
+        if (!couponUnlocked && score >= GOAL){
+          couponUnlocked = true;
+          floater(W/2, 150, "通关！已解锁 100 元券", "#e85f04", 27);
+          floater(W/2, 186, "打完这局在结算页领取", "#075a8c", 17);
+          splash(player.x, player.rimY, "#ffd166", 26, 1.5);
+          sndGold();
         }
         splash(drop.x, player.rimY + 4, drop.type === "gold" ? "#ffd166" : "#4fc3f2", drop.type === "gold" ? 18 : 11, 0.95);
         if (drop.type === "gold") sndGold(); else sndCatch();
