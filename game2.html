@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>滤芯消消乐 · 喜悦净水</title>
+<style>
+  :root{
+    --bg:#dff3fb; --bg2:#eefaff; --card:#ffffff; --ink:#0b2e4a; --muted:#4a6b82;
+    --line:#bfe3f2; --blue:#0284c7; --blue2:#0369a1; --accent:#f59e0b;
+    --board:#0e4d73; --board2:#0a3d5c; --shadow:0 10px 28px rgba(3,80,120,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#06283d; --bg2:#08334e; --card:#0b3a56; --ink:#eaf7ff; --muted:#a9cadd;
+      --line:#155a80; --blue:#38bdf8; --blue2:#7dd3fc; --board:#04263b; --board2:#031c2d;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(--bg) 100%);
+    color:var(--ink); min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:540px;margin:0 auto;padding:14px 14px 28px}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px}
+  .brand .name{font-size:clamp(17px,5vw,21px);font-weight:900;letter-spacing:.02em;white-space:nowrap}
+  .brand .name span{color:var(--blue)}
+  .brand .slogan{font-size:clamp(11.5px,3.4vw,13px);font-weight:700;color:var(--muted);white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 4px 7px;text-align:center;box-shadow:var(--shadow)}
+  .stat .k{font-size:12px;font-weight:700;color:var(--muted)}
+  .stat .v{font-size:21px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:12px;color:var(--muted);font-weight:700}
+  .stat.warn .v{color:#dc2626}
+  .progress{margin:12px 2px 4px}
+  .progress .row{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:5px}
+  .progress .row .pct{color:var(--blue)}
+  .bar{height:16px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#0284c7 60%,#10b981);transition:width .45s ease}
+  .board-shell{position:relative;margin-top:12px}
+  .board{
+    position:relative;width:100%;aspect-ratio:1/1;border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(circle at 18% 12%,rgba(125,211,252,.35),transparent 42%),
+      radial-gradient(circle at 85% 90%,rgba(16,185,129,.22),transparent 45%),
+      linear-gradient(160deg,var(--board),var(--board2));
+    box-shadow:var(--shadow),inset 0 0 0 2px rgba(255,255,255,.14);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .cell-bg{position:absolute;width:12.5%;height:12.5%;padding:3px;pointer-events:none}
+  .cell-bg i{display:block;width:100%;height:100%;border-radius:22%;background:rgba(255,255,255,.07)}
+  .tile{
+    position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:3px;
+    transition:transform .28s cubic-bezier(.3,.9,.4,1);cursor:pointer;z-index:2;
+  }
+  .tile .inner{
+    width:100%;height:100%;border-radius:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.35),0 3px 6px rgba(0,0,0,.25);
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .tile svg{width:58%;height:58%;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+  .tile .lab{font-size:clamp(9px,2.6vw,12px);font-weight:900;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.02em}
+  .tile.t0 .inner{background:linear-gradient(160deg,#7dd3fc,#0284c7)}
+  .tile.t1 .inner{background:linear-gradient(160deg,#64748b,#1e293b)}
+  .tile.t2 .inner{background:linear-gradient(160deg,#c4b5fd,#7c3aed)}
+  .tile.t3 .inner{background:linear-gradient(160deg,#6ee7b7,#059669)}
+  .tile.t4 .inner{background:linear-gradient(160deg,#60a5fa,#1d4ed8)}
+  .tile.t5 .inner{background:linear-gradient(160deg,#fcd34d,#d97706)}
+  .tile.sel{z-index:5}
+  .tile.sel .inner{transform:scale(1.13);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent),0 8px 16px rgba(0,0,0,.35)}
+  .tile.hint .inner{animation:hintPulse .45s ease-in-out 3}
+  @keyframes hintPulse{50%{transform:scale(1.16);box-shadow:0 0 0 3px #fff,0 0 0 6px #10b981}}
+  .tile.pop .inner{animation:pop .3s ease forwards}
+  @keyframes pop{40%{transform:scale(1.28);opacity:1}100%{transform:scale(.1) rotate(24deg);opacity:0}}
+  .tile.shake .inner{animation:shake .3s ease}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .score-pop{
+    position:absolute;z-index:8;transform:translate(-50%,-50%);pointer-events:none;
+    font-size:26px;font-weight:900;color:#fff;text-shadow:0 2px 0 #0369a1,0 4px 10px rgba(0,0,0,.4);
+    animation:floatUp .95s ease forwards;white-space:nowrap;
+  }
+  @keyframes floatUp{to{transform:translate(-50%,-190%);opacity:0}}
+  .bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.15) 60%);pointer-events:none;z-index:7;animation:bubbleUp .8s ease-out forwards}
+  @keyframes bubbleUp{to{transform:translateY(-64px) scale(1.5);opacity:0}}
+  .toast{
+    position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);z-index:20;pointer-events:none;
+    background:rgba(4,47,72,.92);color:#fff;font-size:16px;font-weight:900;padding:9px 18px;border-radius:999px;
+    opacity:0;transition:opacity .2s ease,transform .2s ease;white-space:nowrap;max-width:94%;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .overlay{
+    position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;
+    background:rgba(3,37,58,.66);backdrop-filter:blur(3px);border-radius:20px;
+  }
+  .overlay.show{display:flex}
+  .panel{background:var(--card);color:var(--ink);border-radius:20px;padding:24px 22px;text-align:center;max-width:360px;width:100%;box-shadow:var(--shadow)}
+  .panel .big{font-size:30px;font-weight:900;margin:0 0 6px}
+  .panel .stars{font-size:34px;letter-spacing:6px;color:var(--accent);line-height:1.2}
+  .panel .stars .off{color:var(--line)}
+  .panel p{margin:8px 0;font-size:16px;line-height:1.6;color:var(--muted);font-weight:600}
+  .panel p b{color:var(--ink)}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;font-weight:900;border-radius:14px;
+    min-height:48px;padding:12px 18px;font-size:16px;color:var(--ink);
+    background:var(--card);border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(3,80,120,.12);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(160deg,#0ea5e9,#0369a1);color:#fff;border-color:transparent;width:100%;font-size:18px;margin-top:12px}
+  .btn.call{background:linear-gradient(160deg,#34d399,#059669);color:#fff;border-color:transparent;width:100%;margin-top:10px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+  .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .controls .btn{padding:10px 2px;font-size:14.5px;min-height:50px}
+  .controls .btn:disabled{opacity:.45;cursor:default}
+  .how{margin:14px 2px 0;font-size:14.5px;line-height:1.7;color:var(--muted);font-weight:600;text-align:center}
+  .how b{color:var(--ink)}
+  .tip{
+    margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+    padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;
+  }
+  .tip .drop{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#38bdf8,#0369a1);display:flex;align-items:center;justify-content:center}
+  .tip .drop svg{width:22px;height:22px}
+  .tip h2{margin:0 0 3px;font-size:16px;font-weight:900}
+  .tip p{margin:0;font-size:15px;line-height:1.65;color:var(--muted);font-weight:600}
+  .cta{
+    margin-top:14px;border-radius:18px;padding:18px;color:#fff;text-align:center;
+    background:linear-gradient(150deg,#0284c7,#075985 70%);box-shadow:var(--shadow);
+  }
+  .cta .price{font-size:26px;font-weight:900;line-height:1.3}
+  .cta .price span{color:#fde68a}
+  .cta p{margin:6px 0 0;font-size:15px;line-height:1.65;font-weight:700;color:#e0f2fe}
+  .cta .row{display:flex;gap:10px;margin-top:14px}
+  .cta a{
+    flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;
+    font-size:17px;font-weight:900;text-decoration:none;
+  }
+  .cta a.tel{background:#fff;color:#075985}
+  .cta a.site{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+  .foot{text-align:center;margin-top:16px;font-size:13px;color:var(--muted);font-weight:600;line-height:1.7}
+  @media (prefers-reduced-motion: reduce){
+    .tile{transition:none}
+    .tile.hint .inner,.score-pop,.bubble{animation:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">
+    <div class="name">喜悦<span>净水</span> · 滤芯消消乐</div>
+    <div class="slogan">净水找喜悦，省心又喜悦</div>
+  </div>
+
+  <section class="stats" aria-label="游戏状态">
+    <div class="stat"><div class="k">关卡</div><div class="v" id="stLevel">1</div></div>
+    <div class="stat"><div class="k">得分</div><div class="v" id="stScore">0</div></div>
+    <div class="stat"><div class="k">目标</div><div class="v" id="stTarget">0</div></div>
+    <div class="stat" id="statMoves"><div class="k">剩余步数</div><div class="v" id="stMoves">20</div></div>
+  </section>
+
+  <div class="progress">
+    <div class="row"><span>水质净化度</span><span class="pct" id="pct">0%</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <div class="board-shell">
+    <div class="board" id="board" aria-label="滤芯消消乐棋盘"></div>
+    <div class="toast" id="toast"></div>
+    <div class="overlay" id="overlay">
+      <div class="panel">
+        <p class="big" id="ovTitle">过关啦！</p>
+        <div class="stars" id="ovStars"></div>
+        <p id="ovText"></p>
+        <button class="btn primary" id="ovBtn" type="button">下一关</button>
+        <a class="btn call" href="tel:18302868492">免费上门测水 · 18302868492</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="btnHint" type="button">提示一下</button>
+    <button class="btn" id="btnShuffle" type="button">洗牌 · 3</button>
+    <button class="btn" id="btnRestart" type="button">重开本关</button>
+    <button class="btn" id="btnSound" type="button">声音：开</button>
+  </div>
+
+  <p class="how">点选一块，再点旁边的交换；也可以<b>直接滑动</b>。三个一样的连成一排就消除，<b>四连横扫一整行</b>，<b>五连全屏净化</b>，连锁消除分数翻倍！</p>
+
+  <section class="tip">
+    <div class="drop" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.2 4.1 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.8-6.9 6-11z" fill="#fff"/></svg>
+    </div>
+    <div>
+      <h2 id="tipTitle">净水小知识</h2>
+      <p id="tipText"></p>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="price">净水器租赁 <span>618元/年</span></div>
+    <p>机器免费送 · 免费安装 · 滤芯耗材维护维修全免费<br>家里装了净水器的，支持以旧换新</p>
+    <div class="row">
+      <a class="tel" href="tel:18302868492">一键拨号</a>
+      <a class="site" href="https://www.xiyuejingshui.cn/" target="_blank" rel="noopener">喜悦净水官网</a>
+    </div>
+  </section>
+
+  <p class="foot">成都温江同城服务 · 锦江 / 青羊 / 金牛 / 武侯 / 成华 / 高新 / 新都 / 温江 / 双流 / 郫都 / 龙泉驿 / 天府新区</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var N = 8;
+  var TYPES = [
+    {name:"PP棉",   icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><ellipse cx="24" cy="11" rx="11" ry="4.5" fill="rgba(255,255,255,.35)"/><path d="M13 11v24c0 2.5 4.9 4.5 11 4.5S35 37.5 35 35V11"/><path d="M13 19c0 2.5 4.9 4.5 11 4.5S35 21.5 35 19M13 27c0 2.5 4.9 4.5 11 4.5S35 29.5 35 27"/></svg>'},
+    {name:"活性炭", icon:'<svg viewBox="0 0 48 48" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"><path d="M24 7l13 8v16L24 41 11 31V15z"/><path d="M24 15l7 4.5v9L24 33l-7-4.5v-9z" fill="rgba(255,255,255,.45)"/></svg>'},
+    {name:"RO膜",   icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="10" stroke-dasharray="4 5"/><circle cx="24" cy="24" r="4" fill="#fff" stroke="none"/></svg>'},
+    {name:"超滤膜", icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M8 14c5-5 11 5 16 0s11 5 16 0"/><path d="M8 24c5-5 11 5 16 0s11 5 16 0"/><path d="M8 34c5-5 11 5 16 0s11 5 16 0"/></svg>'},
+    {name:"纯净水", icon:'<svg viewBox="0 0 48 48" fill="none"><path d="M24 5c6.4 8.2 12 15.2 12 22a12 12 0 1 1-24 0c0-6.8 5.6-13.8 12-22z" fill="rgba(255,255,255,.92)"/><path d="M18.5 29a5.5 5.5 0 0 0 4 6" stroke="#2563eb" stroke-width="3.4" stroke-linecap="round"/></svg>'},
+    {name:"矿物质", icon:'<svg viewBox="0 0 48 48" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"><path d="M14 10h20l7 12-17 18L7 22z"/><path d="M7 22h34M24 40L17 22l4-12M24 40l7-18-4-12"/></svg>'}
+  ];
+  var TIPS = [
+    "PP棉是第一道防线，先把泥沙、铁锈这些大颗粒拦下来，保护后面的滤芯。",
+    "活性炭主要吸附水里的异味和余氯，口感变好多半是它的功劳。",
+    "RO反渗透膜过滤精度高，能去除重金属、水垢等溶解性杂质。",
+    "滤芯不是装上就不管了，一般 11–18 个月就要更换，超期出水会变慢、口感变差。",
+    "净水器一般寿命 5–7 年。超期服役滤芯老化、净化效果下降，该换就换，别硬撑。",
+    "家里已经装了净水器的，支持以旧换新，免费评估、当面说清抵扣多少。",
+    "喜悦净水租赁一年 618 元，算下来一天才一块七，机器免费送、免费安装，滤芯维护全免费。"
+  ];
+
+  var boardEl = document.getElementById("board");
+  var toastEl = document.getElementById("toast");
+  var overlay = document.getElementById("overlay");
+  var level = 1, score = 0, target = 0, moves = 0, shuffles = 3, typeCount = 5;
+  var grid = [];        // grid[r][c] = tile {id,type,r,c,el}
+  var selected = null, busy = false, soundOn = true, nextId = 1, toastTimer = null;
+
+  // background cells
+  for (var r0 = 0; r0 < N; r0++) for (var c0 = 0; c0 < N; c0++) {
+    var bg = document.createElement("div");
+    bg.className = "cell-bg";
+    bg.style.transform = "translate(" + c0*100 + "%," + r0*100 + "%)";
+    bg.innerHTML = "<i></i>";
+    boardEl.appendChild(bg);
+  }
+
+  function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+  function randType(){ return Math.floor(Math.random() * typeCount); }
+
+  function levelConfig(lv){
+    return {
+      target: 1200 + (lv - 1) * 650,
+      moves: 20 + Math.min(6, Math.floor((lv - 1) / 2)),
+      types: lv >= 3 ? 6 : 5
+    };
+  }
+
+  function makeTile(type, r, c, startRow){
+    var el = document.createElement("div");
+    el.className = "tile t" + type;
+    el.setAttribute("role", "button");
+    el.innerHTML = '<div class="inner">' + TYPES[type].icon + '<span class="lab">' + TYPES[type].name + "</span></div>";
+    var tile = {id: nextId++, type: type, r: r, c: c, el: el};
+    el.dataset.r = r; el.dataset.c = c;
+    place(tile, startRow !== undefined ? startRow : r);
+    boardEl.appendChild(el);
+    return tile;
+  }
+  function place(tile, rowOverride){
+    var row = rowOverride !== undefined ? rowOverride : tile.r;
+    tile.el.style.transform = "translate(" + tile.c*100 + "%," + row*100 + "%)";
+    tile.el.dataset.r = tile.r; tile.el.dataset.c = tile.c;
+    tile.el.setAttribute("aria-label", "第" + (tile.r + 1) + "行第" + (tile.c + 1) + "列 " + TYPES[tile.type].name);
+  }
+
+  function typeMatrix(){
+    var m = [];
+    for (var r = 0; r < N; r++){ m.push([]); for (var c = 0; c < N; c++) m[r].push(grid[r][c] ? grid[r][c].type : -1); }
+    return m;
+  }
+  function matchesIn(m){
+    var groups = [], seen = {};
+    function scan(get, fixed, horizontal){
+      var run = [0];
+      for (var i = 1; i <= N; i++){
+        var cur = i < N ? get(i) : -99;
+        if (cur === get(run[0]) && cur >= 0) { run.push(i); continue; }
+        if (run.length >= 3 && get(run[0]) >= 0){
+          var cells = run.map(function(i2){ return horizontal ? [fixed, i2] : [i2, fixed]; });
+          groups.push({cells: cells, horizontal: horizontal, type: get(run[0]), len: run.length});
+          cells.forEach(function(p){ seen[p[0] + "," + p[1]] = true; });
+        }
+        run = [i];
+      }
+    }
+    for (var r = 0; r < N; r++) (function(r){ scan(function(c){ return m[r][c]; }, r, true); })(r);
+    for (var c = 0; c < N; c++) (function(c){ scan(function(r){ return m[r][c]; }, c, false); })(c);
+    return {groups: groups, seen: seen};
+  }
+  function findMove(){
+    var m = typeMatrix();
+    var dirs = [[0,1],[1,0]];
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++){
+      for (var d = 0; d < 2; d++){
+        var r2 = r + dirs[d][0], c2 = c + dirs[d][1];
+        if (r2 >= N || c2 >= N) continue;
+        var t = m[r][c]; m[r][c] = m[r2][c2]; m[r2][c2] = t;
+        var ok = matchesIn(m).groups.length > 0;
+        t = m[r][c]; m[r][c] = m[r2][c2]; m[r2][c2] = t;
+        if (ok) return [[r,c],[r2,c2]];
+      }
+    }
+    return null;
+  }
+
+  function genTypes(){
+    var m, guard = 0;
+    do {
+      m = [];
+      for (var r = 0; r < N; r++){
+        m.push([]);
+        for (var c = 0; c < N; c++){
+          var t, tries = 0;
+          do { t = randType(); tries++; }
+          while (tries < 30 && ((c >= 2 && m[r][c-1] === t && m[r][c-2] === t) ||
+                               (r >= 2 && m[r-1][c] === t && m[r-2][c] === t)));
+          m[r].push(t);
+        }
+      }
+      guard++;
+      // temporarily install to test for a possible move
+      var saved = grid;
+      grid = m.map(function(row, r){ return row.map(function(t, c){ return {type:t, r:r, c:c}; }); });
+      var has = !!findMove();
+      grid = saved;
+    } while (!has && guard < 60);
+    return m;
+  }
+
+  function buildBoard(){
+    boardEl.querySelectorAll(".tile").forEach(function(el){ el.remove(); });
+    var m = genTypes();
+    grid = [];
+    for (var r = 0; r < N; r++){
+      grid.push([]);
+      for (var c = 0; c < N; c++) grid[r].push(makeTile(m[r][c], r, c, r - N));
+    }
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        grid.flat().forEach(function(t){ place(t); });
+      });
+    });
+  }
+
+  function updateHUD(){
+    document.getElementById("stLevel").textContent = level;
+    document.getElementById("stScore").textContent = score;
+    document.getElementById("stTarget").textContent = target;
+    document.getElementById("stMoves").textContent = moves;
+    document.getElementById("statMoves").classList.toggle("warn", moves <= 3);
+    var pct = Math.min(100, Math.round(score / target * 100));
+    document.getElementById("pct").textContent = pct + "%";
+    document.getElementById("barFill").style.width = pct + "%";
+    var sb = document.getElementById("btnShuffle");
+    sb.textContent = "洗牌 · " + shuffles;
+    sb.disabled = shuffles <= 0;
+  }
+  function showTip(){
+    document.getElementById("tipText").textContent = TIPS[(level - 1) % TIPS.length];
+  }
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 1500);
+  }
+
+  // ---- sound ----
+  var audioCtx = null;
+  function beep(freq, dur, delay){
+    if (!soundOn) return;
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t0 = audioCtx.currentTime + (delay || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    }catch(e){}
+  }
+  function sndPop(combo){ beep(520 + combo * 110, 0.16); beep(780 + combo * 140, 0.2, 0.06); }
+  function sndBad(){ beep(180, 0.18); }
+  function sndWin(){ [523,659,784,1047].forEach(function(f,i){ beep(f, 0.28, i*0.13); }); }
+
+  function swapTiles(a, b){
+    grid[a.r][a.c] = b; grid[b.r][b.c] = a;
+    var tr = a.r, tc = a.c; a.r = b.r; a.c = b.c; b.r = tr; b.c = tc;
+    place(a); place(b);
+  }
+  function clearSel(){
+    if (selected) selected.el.classList.remove("sel");
+    selected = null;
+  }
+
+  function scorePop(cells, points, combo){
+    var sr = 0, sc = 0;
+    cells.forEach(function(p){ sr += p[0]; sc += p[1]; });
+    var el = document.createElement("div");
+    el.className = "score-pop";
+    el.textContent = "+" + points + (combo > 1 ? "  连击×" + combo : "");
+    el.style.left = ((sc / cells.length + 0.5) / N * 100) + "%";
+    el.style.top = ((sr / cells.length + 0.5) / N * 100) + "%";
+    boardEl.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 980);
+  }
+  function bubbles(cells){
+    cells.slice(0, 14).forEach(function(p){
+      var b = document.createElement("div");
+      b.className = "bubble";
+      var size = 8 + Math.random() * 16;
+      b.style.width = b.style.height = size + "px";
+      b.style.left = "calc(" + ((p[1] + Math.random()) / N * 100) + "% - " + size/2 + "px)";
+      b.style.top = "calc(" + ((p[0] + Math.random()) / N * 100) + "% - " + size/2 + "px)";
+      boardEl.appendChild(b);
+      setTimeout(function(){ b.remove(); }, 850);
+    });
+  }
+
+  async function resolveBoard(){
+    var combo = 0;
+    while (true){
+      var res = matchesIn(typeMatrix());
+      if (!res.groups.length) break;
+      combo++;
+      var clearSet = {};
+      Object.keys(res.seen).forEach(function(k){ clearSet[k] = true; });
+      var special = "";
+      res.groups.forEach(function(g){
+        if (g.len >= 5){
+          special = "五连！全屏净化";
+          for (var r = 0; r < N; r++) for (var c = 0; c < N; c++)
+            if (grid[r][c] && grid[r][c].type === g.type) clearSet[r + "," + c] = true;
+        } else if (g.len === 4){
+          special = g.horizontal ? "四连！横扫一整行" : "四连！纵贯一整列";
+          var i;
+          if (g.horizontal){ var rr = g.cells[0][0]; for (i = 0; i < N; i++) clearSet[rr + "," + i] = true; }
+          else { var cc = g.cells[0][1]; for (i = 0; i < N; i++) clearSet[i + "," + cc] = true; }
+        }
+      });
+      var cells = Object.keys(clearSet).map(function(k){ return k.split(",").map(Number); });
+      var points = cells.length * 30 * combo;
+      score += points;
+      if (special) toast(special, 1400);
+      else if (combo >= 2) toast("连锁消除 ×" + combo + "！", 1100);
+      sndPop(combo);
+      if (navigator.vibrate) navigator.vibrate(combo >= 2 ? [30,40,30] : 25);
+      scorePop(cells, points, combo);
+      bubbles(cells);
+      cells.forEach(function(p){ if (grid[p[0]][p[1]]) grid[p[0]][p[1]].el.classList.add("pop"); });
+      updateHUD();
+      await wait(300);
+      cells.forEach(function(p){
+        var t = grid[p[0]][p[1]];
+        if (t){ t.el.remove(); grid[p[0]][p[1]] = null; }
+      });
+      // gravity + refill
+      for (var c2 = 0; c2 < N; c2++){
+        var stack = [];
+        for (var r2 = N - 1; r2 >= 0; r2--) if (grid[r2][c2]) stack.push(grid[r2][c2]);
+        var missing = N - stack.length;
+        for (var r3 = N - 1; r3 >= 0; r3--){
+          if (stack.length){
+            var t2 = stack.shift();
+            t2.r = r3; t2.c = c2; grid[r3][c2] = t2; place(t2);
+          } else {
+            var nt = makeTile(randType(), r3, c2, r3 - missing);
+            grid[r3][c2] = nt;
+          }
+        }
+      }
+      // let new tiles fall in
+      requestAnimationFrame(function(){ grid.flat().forEach(function(t){ if (t) place(t); }); });
+      await wait(320);
+    }
+    return combo;
+  }
+
+  async function trySwap(a, b){
+    if (busy || !a || !b) return;
+    busy = true; clearSel();
+    swapTiles(a, b);
+    beep(420, 0.08);
+    await wait(300);
+    if (!matchesIn(typeMatrix()).groups.length){
+      swapTiles(a, b);
+      sndBad();
+      a.el.classList.add("shake"); b.el.classList.add("shake");
+      setTimeout(function(){ a.el.classList.remove("shake"); b.el.classList.remove("shake"); }, 320);
+      await wait(300);
+      busy = false;
+      return;
+    }
+    moves--;
+    updateHUD();
+    await resolveBoard();
+    updateHUD();
+    busy = false;
+    if (score >= target) return endLevel(true);
+    if (moves <= 0) return endLevel(false);
+    if (!findMove()){
+      toast("没路可走了，自动洗牌", 1600);
+      await wait(500);
+      await doShuffle(false);
+    }
+  }
+
+  async function doShuffle(countIt){
+    if (busy) return;
+    if (countIt){
+      if (shuffles <= 0) return;
+      shuffles--;
+    }
+    busy = true; clearSel();
+    var m = genTypes();
+    var tiles = grid.flat();
+    tiles.forEach(function(t, i){
+      var r = Math.floor(i / N), c = i % N;
+      t.type = m[r][c]; t.r = r; t.c = c;
+      t.el.className = "tile t" + t.type;
+      t.el.innerHTML = '<div class="inner">' + TYPES[t.type].icon + '<span class="lab">' + TYPES[t.type].name + "</span></div>";
+      grid[r][c] = t;
+      t.el.style.transition = "none";
+      place(t, r - 2);
+    });
+    void boardEl.offsetWidth;
+    tiles.forEach(function(t){ t.el.style.transition = ""; place(t); });
+    beep(660, 0.12); beep(880, 0.14, 0.08);
+    updateHUD();
+    await wait(360);
+    busy = false;
+  }
+
+  function endLevel(won){
+    var title = document.getElementById("ovTitle");
+    var stars = document.getElementById("ovStars");
+    var text = document.getElementById("ovText");
+    var btn = document.getElementById("ovBtn");
+    if (won){
+      var s = moves >= 8 ? 3 : moves >= 4 ? 2 : 1;
+      title.textContent = "第 " + level + " 关净化完成！";
+      stars.innerHTML = "★".repeat(s) + '<span class="off">' + "★".repeat(3 - s) + "</span>";
+      text.innerHTML = "得分 <b>" + score + "</b>，还剩 <b>" + moves + "</b> 步。<br>水清了，心情也清爽。下一关目标更高，敢不敢来？";
+      btn.textContent = "下一关";
+      sndWin();
+      if (navigator.vibrate) navigator.vibrate([40,60,40,60,90]);
+    } else {
+      title.textContent = "差一点点！";
+      stars.innerHTML = '<span class="off">★★★</span>';
+      text.innerHTML = "得分 <b>" + score + "</b> / 目标 <b>" + target + "</b>。<br>多凑四连、五连，分数涨得飞快，再来一局！";
+      btn.textContent = "再来一局";
+      sndBad();
+    }
+    btn.onclick = function(){
+      overlay.classList.remove("show");
+      startLevel(won ? level + 1 : level);
+    };
+    overlay.classList.add("show");
+  }
+
+  function startLevel(lv){
+    level = lv;
+    var cfg = levelConfig(lv);
+    target = cfg.target; moves = cfg.moves; typeCount = cfg.types;
+    score = 0; shuffles = 3; busy = false; selected = null;
+    overlay.classList.remove("show");
+    buildBoard();
+    updateHUD();
+    showTip();
+    toast("第 " + lv + " 关 · " + moves + " 步拿到 " + target + " 分", 1800);
+  }
+
+  // ---- input: tap-select + swipe ----
+  var downPos = null, downTile = null;
+  function tileFromEvent(e){
+    var el = e.target.closest ? e.target.closest(".tile") : null;
+    if (!el) return null;
+    var r = +el.dataset.r, c = +el.dataset.c;
+    return (grid[r] && grid[r][c]) || null;
+  }
+  boardEl.addEventListener("pointerdown", function(e){
+    if (busy) return;
+    downTile = tileFromEvent(e);
+    downPos = {x: e.clientX, y: e.clientY};
+  });
+  boardEl.addEventListener("pointerup", function(e){
+    if (busy || !downTile || !downPos) { downTile = null; return; }
+    var dx = e.clientX - downPos.x, dy = e.clientY - downPos.y;
+    var tile = downTile; downTile = null; downPos = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 24){
+      var dr = 0, dc = 0;
+      if (Math.abs(dx) > Math.abs(dy)) dc = dx > 0 ? 1 : -1; else dr = dy > 0 ? 1 : -1;
+      var r2 = tile.r + dr, c2 = tile.c + dc;
+      if (r2 < 0 || r2 >= N || c2 < 0 || c2 >= N) return;
+      trySwap(tile, grid[r2][c2]);
+      return;
+    }
+    // tap
+    if (!selected){
+      selected = tile;
+      tile.el.classList.add("sel");
+      beep(560, 0.06);
+    } else if (selected === tile){
+      clearSel();
+    } else if (Math.abs(selected.r - tile.r) + Math.abs(selected.c - tile.c) === 1){
+      trySwap(selected, tile);
+    } else {
+      clearSel();
+      selected = tile;
+      tile.el.classList.add("sel");
+      beep(560, 0.06);
+    }
+  });
+  boardEl.addEventListener("pointercancel", function(){ downTile = null; downPos = null; });
+
+  document.getElementById("btnHint").addEventListener("click", function(){
+    if (busy) return;
+    var mv = findMove();
+    if (!mv){ toast("没路可走了，点洗牌试试"); return; }
+    clearSel();
+    mv.forEach(function(p){
+      var t = grid[p[0]][p[1]];
+      t.el.classList.remove("hint"); void t.el.offsetWidth; t.el.classList.add("hint");
+      setTimeout(function(){ t.el.classList.remove("hint"); }, 1500);
+    });
+    beep(880, 0.1);
+  });
+  document.getElementById("btnShuffle").addEventListener("click", function(){ doShuffle(true); });
+  document.getElementById("btnRestart").addEventListener("click", function(){
+    if (busy) return;
+    startLevel(level);
+  });
+  document.getElementById("btnSound").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "声音：开" : "声音：关";
+    if (soundOn) beep(700, 0.1);
+  });
+
+  startLevel(1);
+})();
+</script>
+</body>
+</html>
