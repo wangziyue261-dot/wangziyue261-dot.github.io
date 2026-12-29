@@ -66,6 +66,7 @@ section[id]{scroll-margin-top:92px}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:80px;
   background:radial-gradient(120% 100% at 50% 100%,var(--bg) 0%,transparent 60%);opacity:.55}
 .hero .wrap{position:relative;z-index:2}
+.hero-flex{display:flex;gap:40px;align-items:center}.hero-text{flex:1}.hero-img{flex:0 0 340px}.hero-img img{width:100%;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}@media(max-width:900px){.hero-flex{flex-direction:column}.hero-img{flex:none;max-width:360px;width:100%}}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.6px;
   color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.4);
   padding:6px 14px;border-radius:999px}
@@ -226,7 +227,7 @@ footer .fine{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,
 
   <a id="top"></a>
   <section class="hero">
-    <div class="wrap">
+    <div class="wrap hero-flex"><div class="hero-text">
       <span class="eyebrow"><i></i>成都五城区及周边区县 · 免费上门测水质</span>
       <h1>家里那杯水，<br>值得<em>认真对待</em>。</h1>
       <p class="lead">先上门测一次水质，再决定要不要装、装哪种。厨下反渗透、台式净饮机、办公商用净水，选型、安装、维修、换芯提醒一站式。<br><b style="color:#fff">净水找喜悦，省心又喜悦。</b></p>
@@ -238,8 +239,7 @@ footer .fine{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,
         <div><b><span class='devcount'>2680</span> 台</b><span>在维护的净水设备</span></div>
         <div><b>4 步</b><span>测水质 → 选型 → 安装 → 提醒</span></div>
         <div><b>1–3 天</b><span>预约后上门时间</span></div>
-      </div>
-    </div>
+      </div></div><div class="hero-img"><img src="ambassador.jpg" alt="喜悦净水形象大使"></div></div>
   </section>
 
 
